@@ -19,7 +19,7 @@ class ForwardDateConverter {
 @Entity(tableName = "forward_sender")
 @TypeConverters(ForwardDateConverter::class)
 data class ForwardSenderEntity(
-    @PrimaryKey @ColumnInfo(name = "id") var id: Long,
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") var id: Long,
     @ColumnInfo(name = "type", defaultValue = "1") var type: Int = 1,
     @ColumnInfo(name = "name", defaultValue = "") var name: String,
     @ColumnInfo(name = "json_setting", defaultValue = "") var jsonSetting: String,
@@ -37,7 +37,7 @@ data class ForwardSenderEntity(
 /** Per-package/sender routing rule for notifications. */
 @Entity(tableName = "forward_route_rule")
 data class ForwardRouteRuleEntity(
-    @PrimaryKey @ColumnInfo(name = "id") val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0L,
     @ColumnInfo(name = "scope") val scope: Int,
     @ColumnInfo(name = "package_name") val packageName: String,
     @ColumnInfo(name = "sender_id") val senderId: Long,
@@ -47,7 +47,7 @@ data class ForwardRouteRuleEntity(
 /** Forward filter rule keyed by message type and scope. */
 @Entity(tableName = "forward_filter_rule")
 data class ForwardFilterRuleEntity(
-    @PrimaryKey @ColumnInfo(name = "id") val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0L,
     @ColumnInfo(name = "msg_type") val msgType: String,
     @ColumnInfo(name = "scope_type") val scopeType: String,
     @ColumnInfo(name = "scope_key", defaultValue = "") val scopeKey: String = "",
@@ -62,7 +62,7 @@ data class ForwardFilterRuleEntity(
 /** Scheduled forward task. */
 @Entity(tableName = "forward_scheduled_task")
 data class ForwardScheduledTaskEntity(
-    @PrimaryKey @ColumnInfo(name = "id") var id: Long = 0,
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") var id: Long = 0,
     @ColumnInfo(name = "name", defaultValue = "") var name: String = "",
     @ColumnInfo(name = "task_type", defaultValue = "sms") var taskType: String = "sms",
     @ColumnInfo(name = "cron_expression", defaultValue = "") var cronExpression: String = "",

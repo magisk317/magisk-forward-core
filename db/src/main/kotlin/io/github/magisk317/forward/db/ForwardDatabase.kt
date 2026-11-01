@@ -8,8 +8,12 @@ import androidx.room.TypeConverters
 
 /**
  * The forward-domain database. Owns everything the forwarding pipeline
- * records: events, sender dispatch logs and (in upcoming schema revisions)
- * sender configuration and route/filter rules.
+ * records: events, sender dispatch logs, and the sender/route/filter/scheduled-task
+ * configuration the UI edits.
+ *
+ * Version 3 repairs the configuration tables' primary keys; see
+ * [ForwardSchemaMigrations.MIGRATION_2_3] for why that was a data-loss bug rather
+ * than a cosmetic schema drift.
  */
 @TypeConverters(ForwardDateConverter::class)
 @Database(
@@ -24,7 +28,7 @@ import androidx.room.TypeConverters
         ForwardRuleEntity::class,
         ForwardMetaEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class ForwardDatabase : RoomDatabase() {
@@ -90,7 +94,7 @@ abstract class ForwardDatabase : RoomDatabase() {
 
         fun build(context: Context, name: String = NAME): ForwardDatabase =
             Room.databaseBuilder(context.applicationContext, ForwardDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, ForwardSchemaMigrations.MIGRATION_2_3)
                 .build()
 
         fun buildInMemory(context: Context): ForwardDatabase =
