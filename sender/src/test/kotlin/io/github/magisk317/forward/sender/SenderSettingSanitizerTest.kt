@@ -749,6 +749,51 @@ class SenderSettingSanitizerTest {
         )
     }
 
+    @Test
+    fun sanitizeWebhookSetting_carriesClientTlsMaterialThroughVerbatim() {
+        val material = buildString {
+            appendLine("-----BEGIN CERTIFICATE-----")
+            appendLine("QW55IGJhc2U2NCBsb29raW5nIGNlcnRpZmljYXRl")
+            appendLine("-----END CERTIFICATE-----")
+            appendLine("-----BEGIN PRIVATE KEY-----")
+            appendLine("QW55IGJhc2U2NCBsb29raW5nIHByaXZhdGUga2V5")
+            appendLine("-----END PRIVATE KEY-----")
+        }
+        val setting = WebhookSetting(
+            webServer = "https://ntfy.internal/push",
+            clientCert = material,
+            clientCertPassword = "changeit",
+            caCert = "-----BEGIN CERTIFICATE-----\nQ0EgY2VydGlmaWNhdGU=\n-----END CERTIFICATE-----\n",
+        )
+
+        val sanitized = SenderSettingSanitizer.sanitizeJsonLenient(
+            SenderType.WEBHOOK,
+            SenderSettingJson.encode(WebhookSetting.serializer(), setting),
+        )
+        val roundTrip = SenderSettingJson.decode<WebhookSetting>(sanitized)
+
+        // PEM armor is line-based: trimming, wrapping or "repairing" this field silently
+        // breaks mTLS, and the breakage only shows up as a handshake failure at send time.
+        assertEquals(material, roundTrip.clientCert)
+        assertEquals("changeit", roundTrip.clientCertPassword)
+        assertEquals(setting.caCert, roundTrip.caCert)
+    }
+
+    @Test
+    fun sanitizeNtfySetting_keepsClientTlsFieldsWhenPresentAndBlankOtherwise() {
+        val withMaterial = NtfySetting(server = "https://ntfy.internal", topic = "codes", clientCert = "  MIID…  ")
+        val sanitized = SenderSettingJson.decode<NtfySetting>(
+            SenderSettingSanitizer.sanitizeJsonLenient(
+                SenderType.NTFY,
+                SenderSettingJson.encode(NtfySetting.serializer(), withMaterial),
+            ),
+        )
+
+        assertEquals("  MIID…  ", sanitized.clientCert)
+        assertEquals("", sanitized.caCert)
+        assertEquals("", sanitized.clientCertPassword)
+    }
+
     private fun assertNoAliasKeys(json: String, vararg aliases: String) {
         val obj = SenderSettingJson.parseObject(json) ?: error("Expected JSON object: $json")
         aliases.forEach { alias ->

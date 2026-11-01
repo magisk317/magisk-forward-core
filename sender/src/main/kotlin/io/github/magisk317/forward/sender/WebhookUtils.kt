@@ -2,8 +2,10 @@ package io.github.magisk317.forward.sender
 
 import android.text.TextUtils
 import io.github.magisk317.forward.engine.model.MsgInfo
+import io.github.magisk317.forward.net.ClientTlsConfig
 import io.github.magisk317.forward.net.ProxyConfig
 import io.github.magisk317.forward.net.RelayHttpClients
+import io.github.magisk317.forward.net.applyClientTls
 import io.github.magisk317.forward.net.applyProxy
 import io.github.magisk317.forward.sender.SenderSettingSanitizer
 import io.github.magisk317.forward.sender.config.WebhookSetting
@@ -37,9 +39,16 @@ object WebhookUtils {
         password = proxyPassword,
     )
 
+    private fun WebhookSetting.toClientTlsConfig() = ClientTlsConfig(
+        clientCert = clientCert,
+        clientCertPassword = clientCertPassword,
+        caCert = caCert,
+    )
+
     private fun buildClient(setting: WebhookSetting): OkHttpClient {
         return RelayHttpClients.newBuilder()
             .applyProxy(setting.toProxyConfig())
+            .applyClientTls(setting.toClientTlsConfig())
             .build()
     }
 

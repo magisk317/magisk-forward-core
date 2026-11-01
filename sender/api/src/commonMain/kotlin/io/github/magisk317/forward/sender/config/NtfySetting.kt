@@ -11,4 +11,8 @@ data class NtfySetting(
     var title: String = "",
     var priority: String = "3",
     var tags: String = "",
+    // mTLS material, carried inline: see io.github.magisk317.forward.net.ClientTlsConfig.
+    var clientCert: String = "",
+    var clientCertPassword: String = "",
+    var caCert: String = "",
 )

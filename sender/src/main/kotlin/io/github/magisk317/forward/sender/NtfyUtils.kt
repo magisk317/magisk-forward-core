@@ -1,7 +1,10 @@
 package io.github.magisk317.forward.sender
 
 import io.github.magisk317.forward.engine.model.MsgInfo
+import io.github.magisk317.forward.net.ClientTlsConfig
 import io.github.magisk317.forward.net.RelayHttpClients
+import io.github.magisk317.forward.net.applyClientTls
+import okhttp3.OkHttpClient
 import io.github.magisk317.forward.sender.config.NtfySetting
 import io.github.magisk317.forward.sender.SenderSettingSanitizer
 import kotlinx.coroutines.Dispatchers
@@ -14,8 +17,22 @@ import okhttp3.RequestBody.Companion.toRequestBody
 object NtfyUtils {
     private const val TAG = "NtfyUtils"
     private const val DEFAULT_PRIORITY = "3"
-    private val client = RelayHttpClients.default
     private val textPlain = "text/plain; charset=utf-8".toMediaType()
+
+    private fun NtfySetting.toClientTlsConfig() = ClientTlsConfig(
+        clientCert = clientCert,
+        clientCertPassword = clientCertPassword,
+        caCert = caCert,
+    )
+
+    /**
+     * Self-hosted ntfy is where mTLS shows up most (an ntfy server behind an nginx that
+     * requires a client certificate), so the per-send client is built from the setting
+     * instead of being shared: a blank config keeps the shared defaults untouched.
+     */
+    private fun buildClient(setting: NtfySetting): OkHttpClient = RelayHttpClients.newBuilder()
+        .applyClientTls(setting.toClientTlsConfig())
+        .build()
 
     suspend fun sendMsg(setting: NtfySetting, msgInfo: MsgInfo) = withContext(Dispatchers.IO) {
         SenderTelemetry.trace(
@@ -23,6 +40,7 @@ object NtfyUtils {
             stage = "ntfy_send",
         ) {
             val safeSetting = SenderSettingSanitizer.sanitizeNtfySetting(setting)
+            val client = buildClient(safeSetting)
             val requestUrl = buildPublishUrl(safeSetting.server, safeSetting.topic)
             val headers = buildHeaders(safeSetting, msgInfo)
             val requestBody = msgInfo.content.toRequestBody(textPlain)
@@ -38,7 +56,8 @@ object NtfyUtils {
             SLog.d(
                 TAG,
                 "Ntfy request prepared: url=$requestUrl priority=${headers["Priority"]} " +
-                    "tags=${headers["Tags"] ?: "<none>"} auth=$authMode",
+                    "tags=${headers["Tags"] ?: "<none>"} auth=$authMode " +
+                    "mtls=${if (safeSetting.toClientTlsConfig().enabled) "on" else "off"}",
             )
 
             client.newCall(request).execute().use { response ->

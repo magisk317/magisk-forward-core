@@ -311,6 +311,9 @@ object SenderSettingSanitizer {
             ),
             proxyUsername = safeString(resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
             proxyPassword = safeString(resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
+            clientCert = safeString(resolveValue(raw?.clientCert, rawJson, "clientCert")),
+            clientCertPassword = safeString(resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
+            caCert = safeString(resolveValue(raw?.caCert, rawJson, "caCert")),
         )
         return repairWebhookSetting(setting)
     }
@@ -615,6 +618,9 @@ object SenderSettingSanitizer {
             title = safeString(resolveValue(raw?.title, rawJson, "title")),
             priority = safeString(resolveValue(raw?.priority, rawJson, "priority")).ifBlank { defaults.priority },
             tags = safeString(resolveValue(raw?.tags, rawJson, "tags")),
+            clientCert = safeString(resolveValue(raw?.clientCert, rawJson, "clientCert")),
+            clientCertPassword = safeString(resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
+            caCert = safeString(resolveValue(raw?.caCert, rawJson, "caCert")),
         )
         val repaired = repairFields(
             "server" to setting.server,

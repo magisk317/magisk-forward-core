@@ -19,5 +19,9 @@ data class WebhookSetting(
     val proxyAuthenticator: Boolean = false,
     val proxyUsername: String = "",
     val proxyPassword: String = "",
+    // mTLS material, carried inline: see io.github.magisk317.forward.net.ClientTlsConfig.
+    val clientCert: String = "",
+    val clientCertPassword: String = "",
+    val caCert: String = "",
 ) {
 }

@@ -110,6 +110,11 @@ object SenderSettingSchemas {
             field("proxyAuthenticator", SenderSettingFieldType.BOOLEAN, "x"),
             field("proxyUsername", aliases = arrayOf("y")),
             field("proxyPassword", SenderSettingFieldType.SECRET, "z"),
+            // Deliberately alias-free: certificate material must never travel inside a
+            // shareable url-scheme import string the way these scalars do.
+            field("clientCert", SenderSettingFieldType.TEXT),
+            field("clientCertPassword", SenderSettingFieldType.SECRET),
+            field("caCert", SenderSettingFieldType.TEXT),
         ),
         schema(
             SenderType.WEWORK_ROBOT,
@@ -252,6 +257,10 @@ object SenderSettingSchemas {
             field("title", aliases = arrayOf("r")),
             field("priority", aliases = arrayOf("s"), defaultValue = "3"),
             field("tags", aliases = arrayOf("t")),
+            // Alias-free, for the same reason as the Webhook mTLS fields above.
+            field("clientCert", SenderSettingFieldType.TEXT),
+            field("clientCertPassword", SenderSettingFieldType.SECRET),
+            field("caCert", SenderSettingFieldType.TEXT),
         ),
         schema(
             SenderType.PUSHDEER,

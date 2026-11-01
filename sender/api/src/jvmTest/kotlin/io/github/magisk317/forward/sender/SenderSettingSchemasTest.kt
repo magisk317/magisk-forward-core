@@ -128,6 +128,22 @@ class SenderSettingSchemasTest {
     }
 
     @Test
+    fun clientTlsMaterial_isNeverCarriedByAUrlSchemeAlias() {
+        val tlsFields = setOf("clientCert", "clientCertPassword", "caCert")
+        listOf(SenderType.WEBHOOK, SenderType.NTFY).forEach { type ->
+            val fields = SenderSettingSchemas.fieldsFor(type)
+            tlsFields.forEach { name ->
+                val field = fields.singleOrNull { it.name == name }
+                assertNotNull(field, "Missing $type.$name")
+                assertTrue(
+                    field!!.aliases.isEmpty(),
+                    "$type.$name must stay out of the compact url-scheme import form",
+                )
+            }
+        }
+    }
+
+    @Test
     fun sharedSenderSchemaContract_matchesKotlinSchema() {
         val contractFile = findWorkspaceFile("frontend/shared/contracts/senderSchemas.json")
         val sharedSchemas = RelayJson.decode(
