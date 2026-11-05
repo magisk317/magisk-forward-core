@@ -49,7 +49,7 @@ object WeworkAgentUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Get token failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Get token failed: ${response.code} ${response.message}")
                     throw IllegalStateException("企业微信应用 token HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decode<WeworkAgentResult>(body)
@@ -62,12 +62,12 @@ object WeworkAgentUtils {
                     )
                     accessToken
                 } else {
-                    SLog.e(TAG, "Get token response unexpected: $body")
-                    throw IllegalStateException("企业微信应用 token 返回失败: $body")
+                    SLog.e(TAG, "Get token response unexpected")
+                    throw IllegalStateException("企业微信应用 token 返回失败")
                 }
             }
         }.onFailure {
-            SLog.e(TAG, "Get token exception", it)
+            SLog.e(TAG, "Get token failed: exception=${it.javaClass.simpleName}")
         }.getOrElse { throw it }
     }
 
@@ -101,19 +101,19 @@ object WeworkAgentUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Wework agent send failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Wework agent send failed: ${response.code} ${response.message}")
                     throw IllegalStateException("企业微信应用发送 HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<WeworkAgentResult>(body)
                 if (result?.errcode == 0L) {
                     SLog.i(TAG, "Wework agent send success")
                 } else {
-                    SLog.e(TAG, "Wework agent response unexpected: $body")
-                    throw IllegalStateException("企业微信应用发送返回失败: $body")
+                    SLog.e(TAG, "Wework agent response unexpected")
+                    throw IllegalStateException("企业微信应用发送返回失败")
                 }
             }
         }.onFailure {
-            SLog.e(TAG, "Wework agent send exception", it)
+            SLog.e(TAG, "Wework agent send failed: exception=${it.javaClass.simpleName}")
         }.getOrElse { throw it }
     }
 

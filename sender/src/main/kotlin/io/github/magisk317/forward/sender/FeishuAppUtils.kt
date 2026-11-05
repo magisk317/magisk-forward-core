@@ -47,7 +47,7 @@ object FeishuAppUtils {
             RelayHttpClients.default.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Fetch token failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Fetch token failed: ${response.code} ${response.message}")
                     throw IllegalStateException("飞书应用 token HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decode<FeishuAppResult>(body)
@@ -60,12 +60,12 @@ object FeishuAppUtils {
                     )
                     tenantAccessToken
                 } else {
-                    SLog.e(TAG, "Fetch token response unexpected: $body")
-                    throw IllegalStateException("飞书应用 token 返回失败: $body")
+                    SLog.e(TAG, "Fetch token response unexpected")
+                    throw IllegalStateException("飞书应用 token 返回失败")
                 }
             }
         }.onFailure {
-            SLog.e(TAG, "Fetch token exception", it)
+            SLog.e(TAG, "Fetch token failed: exception=${it.javaClass.simpleName}")
         }.getOrElse { throw it }
     }
 
@@ -106,19 +106,19 @@ object FeishuAppUtils {
             RelayHttpClients.default.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Feishu app send failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Feishu app send failed: ${response.code} ${response.message}")
                     throw IllegalStateException("飞书应用发送 HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<FeishuAppResult>(body)
                 if (result?.code == 0L) {
                     SLog.i(TAG, "Feishu app send success")
                 } else {
-                    SLog.e(TAG, "Feishu app response unexpected: $body")
-                    throw IllegalStateException("飞书应用发送返回失败: $body")
+                    SLog.e(TAG, "Feishu app response unexpected")
+                    throw IllegalStateException("飞书应用发送返回失败")
                 }
             }
         }.onFailure {
-            SLog.e(TAG, "Feishu app send exception", it)
+            SLog.e(TAG, "Feishu app send failed: exception=${it.javaClass.simpleName}")
         }.getOrElse { throw it }
     }
 

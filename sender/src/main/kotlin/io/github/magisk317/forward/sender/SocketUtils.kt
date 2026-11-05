@@ -66,7 +66,7 @@ object SocketUtils {
             SLog.i(TAG, "TCP send success")
             emitSocket(method = "TCP", statusOk = true, reason = "sent", startedAt = startedAt)
         }.onFailure {
-            SLog.e(TAG, "TCP send failed", it)
+            SLog.e(TAG, "TCP send failed: exception=${it.javaClass.simpleName}")
             emitSocket(
                 method = "TCP",
                 statusOk = false,
@@ -88,7 +88,7 @@ object SocketUtils {
             SLog.i(TAG, "UDP send success")
             emitSocket(method = "UDP", statusOk = true, reason = "sent", startedAt = startedAt)
         }.onFailure {
-            SLog.e(TAG, "UDP send failed", it)
+            SLog.e(TAG, "UDP send failed: exception=${it.javaClass.simpleName}")
             emitSocket(
                 method = "UDP",
                 statusOk = false,
@@ -129,7 +129,7 @@ object SocketUtils {
             SLog.i(TAG, "MQTT send success")
             emitSocket(method = "MQTT", statusOk = true, reason = "sent", startedAt = startedAt)
         }.onFailure {
-            SLog.e(TAG, "MQTT send failed", it)
+            SLog.e(TAG, "MQTT send failed: exception=${it.javaClass.simpleName}")
             runCatching { if (client.isConnected) client.disconnect() }.onFailure { error ->
                 // ignored here: no logger is reachable from this file and the failure has no remedy at this point
             }

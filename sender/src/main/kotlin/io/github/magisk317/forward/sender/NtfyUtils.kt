@@ -55,16 +55,14 @@ object NtfyUtils {
             val authMode = if (headers.containsKey("Authorization")) "bearer" else "none"
             SLog.d(
                 TAG,
-                "Ntfy request prepared: url=$requestUrl priority=${headers["Priority"]} " +
+                "Ntfy request prepared: priority=${headers["Priority"]} " +
                     "tags=${headers["Tags"] ?: "<none>"} auth=$authMode " +
                     "mtls=${if (safeSetting.toClientTlsConfig().enabled) "on" else "off"}",
             )
 
             client.newCall(request).execute().use { response ->
-                val responseBody = response.body.string()
                 if (!response.isSuccessful) {
-                    val bodyPreview = responseBody.take(400)
-                    SLog.e(TAG, "Ntfy failed: ${response.code} ${response.message} $bodyPreview")
+                    SLog.e(TAG, "Ntfy failed: ${response.code} ${response.message}")
                     throw IllegalStateException("ntfy HTTP ${response.code}: ${response.message}")
                 }
                 SLog.i(TAG, "Ntfy send success: ${response.code}")

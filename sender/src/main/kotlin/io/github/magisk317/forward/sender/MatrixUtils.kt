@@ -23,7 +23,6 @@ object MatrixUtils {
     private const val MATRIX_HTML_FORMAT = "org.matrix.custom.html"
     private const val SENDER_MESSAGE_TYPE_MARKDOWN = "markdown"
     private const val HTTP_UNAUTHORIZED = 401
-    private const val RESPONSE_BODY_PREVIEW_LENGTH = 400
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
     suspend fun sendMsg(setting: MatrixSetting, msgInfo: MsgInfo) = withContext(Dispatchers.IO) {
@@ -43,15 +42,13 @@ object MatrixUtils {
                 val freshToken = getAuthToken(safeSetting, forceRefresh = true)
                 val retryResponse = executeSend(client, safeSetting, msgInfo, freshToken)
                 if (!retryResponse.isSuccessful) {
-                    val bodyPreview = retryResponse.body.take(RESPONSE_BODY_PREVIEW_LENGTH)
                     val errorMsg = if (retryResponse.message.isNotBlank()) retryResponse.message else "Forbidden/Error"
-                    throw IllegalStateException("Matrix HTTP ${retryResponse.code} $errorMsg: $bodyPreview")
+                    throw IllegalStateException("Matrix HTTP ${retryResponse.code} $errorMsg")
                 }
                 SLog.i(TAG, "Matrix send success on retry: ${retryResponse.code}")
             } else if (!response.isSuccessful) {
-                val bodyPreview = response.body.take(RESPONSE_BODY_PREVIEW_LENGTH)
                 val errorMsg = if (response.message.isNotBlank()) response.message else "Forbidden/Error"
-                throw IllegalStateException("Matrix HTTP ${response.code} $errorMsg: $bodyPreview")
+                throw IllegalStateException("Matrix HTTP ${response.code} $errorMsg")
             } else {
                 SLog.i(TAG, "Matrix send success: ${response.code}")
             }
@@ -77,7 +74,7 @@ object MatrixUtils {
             .header("Authorization", "Bearer $token")
             .build()
 
-        SLog.d(TAG, "Matrix request prepared: homeserver=${setting.homeserver}")
+        SLog.d(TAG, "Matrix request prepared")
         client.newCall(request).execute().use { response ->
             val responseBody = response.body.string()
             return SendResponse(

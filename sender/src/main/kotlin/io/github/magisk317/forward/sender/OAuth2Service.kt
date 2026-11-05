@@ -165,7 +165,7 @@ class OAuth2Service(
             val body = response.body.string().orEmpty()
             if (!response.isSuccessful) {
                 val err = OAuth2Json.decodeErrorResponse(body)
-                SLog.e(TAG, "OAuth2 token refresh failed: ${err.error} ${err.description}")
+                SLog.e(TAG, "OAuth2 token refresh failed: ${err.error}")
                 throw OAuth2Exception("OAuth2 token refresh failed: ${err.error}")
             }
             val token = OAuth2Json.decodeTokenResponse(body)

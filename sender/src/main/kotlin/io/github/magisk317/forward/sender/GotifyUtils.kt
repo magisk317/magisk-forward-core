@@ -43,15 +43,15 @@ object GotifyUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Gotify failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Gotify failed: ${response.code} ${response.message}")
                     throw IllegalStateException("Gotify HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<GotifyResult>(body)
                 if (result?.id != null) {
                     SLog.i(TAG, "Gotify send success")
                 } else {
-                    SLog.e(TAG, "Gotify response unexpected: $body")
-                    throw IllegalStateException("Gotify 返回失败: $body")
+                    SLog.e(TAG, "Gotify response unexpected")
+                    throw IllegalStateException("Gotify 返回失败")
                 }
             }
         }

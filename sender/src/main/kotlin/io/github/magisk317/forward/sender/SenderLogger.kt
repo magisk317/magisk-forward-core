@@ -1,10 +1,10 @@
 package io.github.magisk317.forward.sender
 
-import android.util.Log
 import io.github.magisk317.xposed.logging.DefaultLogSanitizer
 import io.github.magisk317.xposed.logging.LogEvent
 import io.github.magisk317.xposed.logging.LogFormatter
 import io.github.magisk317.xposed.logging.LogLevel
+import io.github.magisk317.xposed.logging.MagiskLogPolicy
 import io.github.magisk317.xposed.logging.LogSanitizer
 import io.github.magisk317.xposed.logging.LogSink
 
@@ -27,10 +27,10 @@ interface SenderLogSink : LogSink {
 fun interface SenderLogSanitizer : LogSanitizer
 
 /**
- * Default logger: writes to Android logcat only, with local sanitization and no storage.
- * Relay-android replaces this with a real implementation at init time.
+ * Default logger discards events until relay-android installs its diagnostic sink.
  */
 object SenderLogger {
+    private val BUILD_LOGGING_ENABLED = BuildConfig.DEBUG || BuildConfig.IS_CI_BUILD
     private var sink: SenderLogSink = NoopSink
     private var sanitizer: SenderLogSanitizer = DefaultSenderSanitizer
 
@@ -45,27 +45,27 @@ object SenderLogger {
     }
 
     fun d(tag: String, message: String) {
-        log(Log.DEBUG, tag, message)
+        log(LogLevel.DEBUG.priority, tag, message)
     }
 
     fun i(tag: String, message: String) {
-        log(Log.INFO, tag, message)
+        log(LogLevel.INFO.priority, tag, message)
     }
 
     fun w(tag: String, message: String) {
-        log(Log.WARN, tag, message)
+        log(LogLevel.WARN.priority, tag, message)
     }
 
     fun w(tag: String, message: String, throwable: Throwable) {
-        log(Log.WARN, tag, message, throwable)
+        log(LogLevel.WARN.priority, tag, message, throwable)
     }
 
     fun e(tag: String, message: String) {
-        log(Log.ERROR, tag, message)
+        log(LogLevel.ERROR.priority, tag, message)
     }
 
     fun e(tag: String, message: String, throwable: Throwable) {
-        log(Log.ERROR, tag, message, throwable)
+        log(LogLevel.ERROR.priority, tag, message, throwable)
     }
 
     internal fun resetForTest() {
@@ -74,13 +74,14 @@ object SenderLogger {
     }
 
     private fun log(priority: Int, tag: String, message: String, throwable: Throwable? = null) {
+        if (!BUILD_LOGGING_ENABLED) return
+        if (!MagiskLogPolicy.current().loggingEnabled) return
         val formatted = if (throwable == null) {
             message
         } else {
             LogFormatter.format(message, throwable)
         }
-        val safe = sanitizer.sanitize(formatted)
-        writeLogcat(priority, tag, safe, throwable)
+        val safe = DefaultLogSanitizer.limitForLog(sanitizer.sanitize(formatted))
         sink.append(
             LogEvent(
                 level = LogLevel.fromPriority(priority),
@@ -94,21 +95,7 @@ object SenderLogger {
     }
 
     private fun shouldForce(priority: Int): Boolean {
-        return priority >= Log.INFO
-    }
-
-    private fun writeLogcat(priority: Int, tag: String, message: String, throwable: Throwable?) {
-        runCatching {
-            when (priority) {
-                Log.DEBUG -> Log.d(tag, message)
-                Log.INFO -> Log.i(tag, message)
-                Log.WARN -> if (throwable == null) Log.w(tag, message) else Log.w(tag, message, throwable)
-                Log.ERROR -> if (throwable == null) Log.e(tag, message) else Log.e(tag, message, throwable)
-                else -> Log.println(priority, tag, message)
-            }
-        }.onFailure { error ->
-            // ignored here: no logger is reachable from this file and the failure has no remedy at this point
-        }
+        return priority >= LogLevel.INFO.priority
     }
 
     private object NoopSink : SenderLogSink {
@@ -116,6 +103,6 @@ object SenderLogger {
     }
 
     private object DefaultSenderSanitizer : SenderLogSanitizer {
-        override fun sanitize(message: String): String = DefaultLogSanitizer.sanitize(message)
+        override fun sanitize(message: String): String = DefaultLogSanitizer.sanitizeIfEnabled(message)
     }
 }

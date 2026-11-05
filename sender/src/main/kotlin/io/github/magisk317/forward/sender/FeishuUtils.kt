@@ -74,15 +74,15 @@ object FeishuUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Feishu failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Feishu failed: ${response.code} ${response.message}")
                     throw IllegalStateException("飞书 HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<FeishuResult>(body)
                 if (result?.code == 0L) {
                     SLog.i(TAG, "Feishu send success")
                 } else {
-                    SLog.e(TAG, "Feishu response unexpected: $body")
-                    throw IllegalStateException("飞书返回失败: $body")
+                    SLog.e(TAG, "Feishu response unexpected: code=${result?.code}")
+                    throw IllegalStateException("飞书返回失败: code=${result?.code}")
                 }
             }
         }

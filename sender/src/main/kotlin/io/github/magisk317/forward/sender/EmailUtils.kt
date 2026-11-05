@@ -137,7 +137,7 @@ object EmailUtils {
                 durationMs = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(0L),
             )
         }.onFailure {
-            SLog.e(TAG, t("Email send failed"), it)
+            SLog.e(TAG, t("Email send failed: exception=${it.javaClass.simpleName}"))
             emitForward(
                 result = "error",
                 reason = "send_failed",

@@ -31,8 +31,6 @@ object DingtalkGroupRobotUtils {
                 requestUrl += "&timestamp=$timestamp&sign=$sign"
             }
 
-            SLog.i(TAG, "requestUrl:$requestUrl")
-
             var textContent = content
             var atMobiles = emptyList<String>()
             var atDingtalkIds = emptyList<String>()
@@ -99,19 +97,16 @@ object DingtalkGroupRobotUtils {
             }
 
             val requestMsg: String = SenderWireJson.encode(requestJson)
-            SLog.i(TAG, "requestMsg:$requestMsg")
-
             val response = HttpUtils.postJson(requestUrl, requestMsg).getOrElse { e ->
-                SLog.e(TAG, "Dingtalk Request Exception", e)
+                SLog.e(TAG, "Dingtalk request failed: exception=${e.javaClass.simpleName}")
                 throw IllegalStateException("钉钉群机器人请求失败: ${e.message}", e)
             }
-            SLog.i(TAG, "Response: $response")
             val resp = SenderWireJson.decodeOrNull<DingtalkResult>(response)
             if (resp?.errcode == 0L) {
                 SLog.i(TAG, "Dingtalk Send Success")
             } else {
-                SLog.e(TAG, "Dingtalk Send Failed: $response")
-                throw IllegalStateException("钉钉群机器人返回失败: $response")
+                SLog.e(TAG, "Dingtalk send failed: code=${resp?.errcode}")
+                throw IllegalStateException("钉钉群机器人返回失败: code=${resp?.errcode}")
             }
         }
     }

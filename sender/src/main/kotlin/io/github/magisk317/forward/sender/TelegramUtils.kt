@@ -102,12 +102,12 @@ object TelegramUtils {
         client.newCall(request).execute().use { response ->
             val respBody = response.body.string()
             if (!response.isSuccessful) {
-                SLog.e(TAG, "Telegram sendPhoto failed: ${response.code} ${response.message} $respBody")
+                SLog.e(TAG, "Telegram sendPhoto failed: ${response.code} ${response.message}")
                 throw IllegalStateException("Telegram HTTP ${response.code}: ${response.message}")
             }
             if (!respBody.contains("\"ok\":true")) {
-                SLog.e(TAG, "Telegram API failed: $respBody")
-                throw IllegalStateException("Telegram API 返回失败: $respBody")
+                SLog.e(TAG, "Telegram API failed")
+                throw IllegalStateException("Telegram API 返回失败")
             }
             SLog.i(TAG, "Telegram sendPhoto success")
         }
@@ -146,12 +146,12 @@ object TelegramUtils {
         client.newCall(request).execute().use { response ->
             val respBody = response.body.string()
             if (!response.isSuccessful) {
-                SLog.e(TAG, "Telegram send failed: ${response.code} ${response.message} $respBody")
+                SLog.e(TAG, "Telegram send failed: ${response.code} ${response.message}")
                 throw IllegalStateException("Telegram HTTP ${response.code}: ${response.message}")
             }
             if (!respBody.contains("\"ok\":true")) {
-                SLog.e(TAG, "Telegram API failed: $respBody")
-                throw IllegalStateException("Telegram API 返回失败: $respBody")
+                SLog.e(TAG, "Telegram API failed")
+                throw IllegalStateException("Telegram API 返回失败")
             }
             SLog.i(TAG, "Telegram send success")
         }

@@ -40,10 +40,10 @@ object SenderMatrixE2eeHost : MatrixE2eeHost {
     override fun info(tag: String, message: String) = SLog.i(tag, message)
 
     override fun warn(tag: String, message: String, throwable: Throwable?) {
-        if (throwable == null) SLog.w(tag, message) else SLog.w(tag, message, throwable)
+        SLog.w(tag, message + throwable?.let { " exception=${it.javaClass.simpleName}" }.orEmpty())
     }
 
     override fun error(tag: String, message: String, throwable: Throwable?) {
-        if (throwable == null) SLog.e(tag, message) else SLog.e(tag, message, throwable)
+        SLog.e(tag, message + throwable?.let { " exception=${it.javaClass.simpleName}" }.orEmpty())
     }
 }

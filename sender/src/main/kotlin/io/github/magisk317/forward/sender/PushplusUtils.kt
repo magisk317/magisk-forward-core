@@ -45,19 +45,16 @@ object PushplusUtils {
             }
 
             val requestMsg: String = SenderWireJson.encode(requestJson)
-            SLog.i(TAG, "requestMsg:$requestMsg")
-
             val response = HttpUtils.postJson(requestUrl, requestMsg).getOrElse { e ->
-                SLog.e(TAG, "Pushplus Request Exception", e)
+                SLog.e(TAG, "Pushplus request failed: exception=${e.javaClass.simpleName}")
                 throw IllegalStateException("Pushplus 请求失败: ${e.message}", e)
             }
-            SLog.i(TAG, "Response: $response")
             val resp = SenderWireJson.decodeOrNull<PushplusResult>(response)
             if (resp?.code == 200L) {
                 SLog.i(TAG, "Pushplus Send Success")
             } else {
-                SLog.e(TAG, "Pushplus Send Failed: $response")
-                throw IllegalStateException("Pushplus 返回失败: $response")
+                SLog.e(TAG, "Pushplus send failed: code=${resp?.code}")
+                throw IllegalStateException("Pushplus 返回失败: code=${resp?.code}")
             }
         }
     }

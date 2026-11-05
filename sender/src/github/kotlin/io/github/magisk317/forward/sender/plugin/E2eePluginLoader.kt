@@ -287,7 +287,7 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
                 true
             }
         }.getOrElse { error ->
-            SLog.e(TAG, "Plugin download error: ${error.message}", error)
+            SLog.e(TAG, "Plugin download error: exception=${error.javaClass.simpleName}")
             temp.delete()
             false
         }

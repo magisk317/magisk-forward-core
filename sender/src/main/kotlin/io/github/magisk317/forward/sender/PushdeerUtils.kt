@@ -49,7 +49,7 @@ object PushdeerUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "PushDeer failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "PushDeer failed: ${response.code} ${response.message}")
                     throw IllegalStateException("PushDeer HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<PushdeerResult>(body)
@@ -57,7 +57,7 @@ object PushdeerUtils {
                     SLog.i(TAG, "PushDeer send success")
                 } else {
                     val errorMsg = result?.error ?: "未知错误"
-                    SLog.e(TAG, "PushDeer response unexpected: $body")
+                    SLog.e(TAG, "PushDeer response unexpected: code=${result?.code}")
                     throw IllegalStateException("PushDeer 返回失败: $errorMsg")
                 }
             }

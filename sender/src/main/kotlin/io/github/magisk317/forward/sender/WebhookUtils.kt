@@ -181,9 +181,9 @@ object WebhookUtils {
                 TAG,
                 t(
                     "Webhook request prepared: method=$method " +
-                    "url=${sanitizeUrlForLog(requestUrl)} " +
+                    "host=$targetHost " +
                     "contentType=${if (contentType.isBlank()) "<default>" else contentType} " +
-                    "headers=${sanitizeHeadersForLog(headersMap)} body=<none>",
+                    "headerCount=${headersMap.size} body=false",
                 ),
             )
 
@@ -212,16 +212,12 @@ object WebhookUtils {
             val requestBuilder = Request.Builder()
                 .url(requestUrl)
                 .headers(headersBuilder.build())
-            var bodyPreviewForLog = "<empty>"
-
             if (useRawBody) {
                 val bodyContent = applyTemplate(
                     raw = webParams,
                     urlEncode = false,
                     escapeForJson = hasJsonContentType || webParams.startsWith("{"),
                 )
-                bodyPreviewForLog = bodyContent
-
                 val mediaType = when {
                     isTextContentType -> contentType.toMediaType()
                     hasJsonContentType || webParams.startsWith("{") -> "application/json; charset=utf-8".toMediaType()
@@ -240,7 +236,6 @@ object WebhookUtils {
                 }
 
                 val formBuilder = FormBody.Builder()
-                val formPairsForLog = mutableListOf<String>()
                 formText.trim('&').split("&")
                     .filter { it.isNotBlank() }
                     .forEach { pair ->
@@ -250,20 +245,17 @@ object WebhookUtils {
                             val value = pair.substring(idx + 1).trim()
                             val resolvedValue = applyTemplate(value)
                             formBuilder.add(key, resolvedValue)
-                            formPairsForLog += "$key=$resolvedValue"
                         }
                     }
-                bodyPreviewForLog = formPairsForLog.joinToString("&").ifBlank { "<empty>" }
                 requestBuilder.method(method, formBuilder.build())
             }
             SLog.d(
                 TAG,
                 t(
                     "Webhook request prepared: method=$method " +
-                    "url=${sanitizeUrlForLog(requestUrl)} " +
+                    "host=$targetHost " +
                     "contentType=${if (contentType.isBlank()) "<default>" else contentType} " +
-                    "headers=${sanitizeHeadersForLog(headersMap)} " +
-                    "body=${sanitizeBodyForLog(bodyPreviewForLog)}",
+                    "headerCount=${headersMap.size} body=true",
                 ),
             )
             val request = requestBuilder
@@ -298,13 +290,12 @@ object WebhookUtils {
         while (attempt <= MAX_ATTEMPTS) {
             try {
                 client.newCall(request).execute().use { response ->
-                    val respBody = response.body.string()
                     if (!response.isSuccessful) {
                         SLog.e(
                             TAG,
                             t(
                                 "$failurePrefix: attempt=$attempt http=${response.code} " +
-                                    "${response.message} $respBody",
+                                    response.message,
                             ),
                         )
                         emitWebhook(
@@ -336,9 +327,8 @@ object WebhookUtils {
                     TAG,
                     t(
                         "$failurePrefix: attempt=$attempt exception=${e.javaClass.simpleName} " +
-                            "message=${e.message ?: "<empty>"} retry=$willRetry",
+                            "retry=$willRetry",
                     ),
-                    e,
                 )
                 if (!willRetry) {
                     emitWebhook(
@@ -422,38 +412,4 @@ object WebhookUtils {
 
     private fun escapeJson(input: String): String = SenderWireJson.escapeStringContent(input)
 
-    private fun sanitizeUrlForLog(url: String): String = SecretRedactor.redact(url)
-
-    private fun sanitizeBodyForLog(body: String): String = truncateForLog(SecretRedactor.redact(body), 400)
-
-    private fun sanitizeHeadersForLog(headers: Map<String, String>): String {
-        if (headers.isEmpty()) return "{}"
-        return headers.entries.joinToString(prefix = "{", postfix = "}") { (key, value) ->
-            val displayValue = if (isSensitiveHeader(key)) {
-                "***"
-            } else {
-                truncateForLog(SecretRedactor.redact(value), 120)
-            }
-            "$key=$displayValue"
-        }
-    }
-
-    private fun isSensitiveHeader(key: String): Boolean {
-        val normalized = key.trim().lowercase(Locale.ROOT)
-        return normalized == "authorization" ||
-            normalized.contains("token") ||
-            normalized.contains("secret") ||
-            normalized.contains("sign") ||
-            normalized.contains("password") ||
-            normalized == "cookie" ||
-            normalized == "set-cookie" ||
-            normalized == "proxy-authorization" ||
-            normalized == "api-key" ||
-            normalized == "x-api-key"
-    }
-
-    private fun truncateForLog(value: String, max: Int): String {
-        if (value.length <= max) return value
-        return value.take(max) + "...(len=${value.length})"
-    }
 }

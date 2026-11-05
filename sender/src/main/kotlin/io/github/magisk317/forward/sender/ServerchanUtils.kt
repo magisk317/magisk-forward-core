@@ -41,15 +41,15 @@ object ServerchanUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Serverchan failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Serverchan failed: ${response.code} ${response.message}")
                     throw IllegalStateException("Server酱 HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<ServerchanResult>(body)
                 if (result?.code == 0L) {
                     SLog.i(TAG, "Serverchan send success")
                 } else {
-                    SLog.e(TAG, "Serverchan response unexpected: $body")
-                    throw IllegalStateException("Server酱返回失败: $body")
+                    SLog.e(TAG, "Serverchan response unexpected: code=${result?.code}")
+                    throw IllegalStateException("Server酱返回失败: code=${result?.code}")
                 }
             }
         }

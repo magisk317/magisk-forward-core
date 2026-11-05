@@ -54,7 +54,7 @@ object DingtalkInnerRobotUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Get token failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Get token failed: ${response.code} ${response.message}")
                     throw IllegalStateException("钉钉内部机器人 token HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decode<DingtalkInnerRobotResult>(body)
@@ -67,12 +67,12 @@ object DingtalkInnerRobotUtils {
                     )
                     accessToken
                 } else {
-                    SLog.e(TAG, "Get token response unexpected: $body")
-                    throw IllegalStateException("钉钉内部机器人 token 返回失败: $body")
+                    SLog.e(TAG, "Get token response unexpected")
+                    throw IllegalStateException("钉钉内部机器人 token 返回失败")
                 }
             }
         }.onFailure {
-            SLog.e(TAG, "Get token exception", it)
+            SLog.e(TAG, "Get token failed: exception=${it.javaClass.simpleName}")
         }.getOrElse { throw it }
     }
 
@@ -115,19 +115,19 @@ object DingtalkInnerRobotUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Dingtalk inner send failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Dingtalk inner send failed: ${response.code} ${response.message}")
                     throw IllegalStateException("钉钉内部机器人发送 HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<DingtalkInnerRobotResult>(body)
                 if (!result?.processQueryKey.isNullOrBlank()) {
                     SLog.i(TAG, "Dingtalk inner send success")
                 } else {
-                    SLog.e(TAG, "Dingtalk inner response unexpected: $body")
-                    throw IllegalStateException("钉钉内部机器人发送返回失败: $body")
+                    SLog.e(TAG, "Dingtalk inner response unexpected")
+                    throw IllegalStateException("钉钉内部机器人发送返回失败")
                 }
             }
         }.onFailure {
-            SLog.e(TAG, "Dingtalk inner send exception", it)
+            SLog.e(TAG, "Dingtalk inner send failed: exception=${it.javaClass.simpleName}")
         }.getOrElse { throw it }
     }
 

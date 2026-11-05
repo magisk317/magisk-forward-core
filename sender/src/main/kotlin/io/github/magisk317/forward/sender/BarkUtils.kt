@@ -93,15 +93,15 @@ object BarkUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Bark send failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Bark send failed: ${response.code} ${response.message}")
                     throw IllegalStateException("Bark HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<BarkResult>(body)
                 if (result?.code == 200L) {
                     SLog.i(TAG, "Bark send success")
                 } else {
-                    SLog.e(TAG, "Bark response unexpected: $body")
-                    throw IllegalStateException("Bark 返回失败: $body")
+                    SLog.e(TAG, "Bark response unexpected: code=${result?.code}")
+                    throw IllegalStateException("Bark 返回失败: code=${result?.code}")
                 }
             }
         }

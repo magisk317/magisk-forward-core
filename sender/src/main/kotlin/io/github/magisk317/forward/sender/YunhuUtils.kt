@@ -34,19 +34,16 @@ object YunhuUtils {
 
             val requestUrl = "$BASE_URL?token=${SenderSigning.urlEncode(setting.token)}"
             val requestMsg = SenderWireJson.encode(requestJson)
-            SLog.i(TAG, "requestMsg:$requestMsg")
-
             val response = HttpUtils.postJson(requestUrl, requestMsg).getOrElse { e ->
-                SLog.e(TAG, "Yunhu Request Exception", e)
+                SLog.e(TAG, "Yunhu request failed: exception=${e.javaClass.simpleName}")
                 throw IllegalStateException("云湖请求失败: ${e.message}", e)
             }
-            SLog.i(TAG, "Response: $response")
             val resp = SenderWireJson.decodeOrNull<YunhuResult>(response)
             if (resp?.code == 1L) {
                 SLog.i(TAG, "Yunhu Send Success")
             } else {
-                SLog.e(TAG, "Yunhu Send Failed: $response")
-                throw IllegalStateException("云湖返回失败: $response")
+                SLog.e(TAG, "Yunhu send failed: code=${resp?.code}")
+                throw IllegalStateException("云湖返回失败: code=${resp?.code}")
             }
         }
     }

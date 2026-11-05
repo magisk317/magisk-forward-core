@@ -77,15 +77,15 @@ object WeworkRobotUtils {
             client.newCall(request).execute().use { response ->
                 val body = response.body.string()
                 if (!response.isSuccessful) {
-                    SLog.e(TAG, "Wework robot failed: ${response.code} ${response.message} $body")
+                    SLog.e(TAG, "Wework robot failed: ${response.code} ${response.message}")
                     throw IllegalStateException("企业微信机器人 HTTP ${response.code}: ${response.message}")
                 }
                 val result = SenderWireJson.decodeOrNull<WeworkRobotResult>(body)
                 if (result?.errcode == 0L) {
                     SLog.i(TAG, "Wework robot send success")
                 } else {
-                    SLog.e(TAG, "Wework robot response unexpected: $body")
-                    throw IllegalStateException("企业微信机器人返回失败: $body")
+                    SLog.e(TAG, "Wework robot response unexpected: code=${result?.errcode}")
+                    throw IllegalStateException("企业微信机器人返回失败: code=${result?.errcode}")
                 }
             }
         }

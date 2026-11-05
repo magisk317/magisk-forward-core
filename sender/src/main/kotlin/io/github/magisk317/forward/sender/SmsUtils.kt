@@ -35,7 +35,7 @@ object SmsUtils {
                 )
                 SLog.i(TAG, "SMS send success, targets=${mobiles.size}")
             }.onFailure {
-                SLog.e(TAG, "SMS send failed", it)
+                SLog.e(TAG, "SMS send failed: exception=${it.javaClass.simpleName}")
             }.getOrElse { throw it }
         }
     }

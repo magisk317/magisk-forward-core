@@ -38,7 +38,7 @@ object UrlSchemeUtils {
                     context.startActivity(intent)
                     SLog.i(TAG, "UrlScheme invoked")
                 }.onFailure {
-                    SLog.e(TAG, "UrlScheme invoke failed", it)
+                    SLog.e(TAG, "UrlScheme invoke failed: exception=${it.javaClass.simpleName}")
                 }.getOrElse { throw it }
             }
         }
