@@ -8,7 +8,7 @@ interface MessageRecordRepository {
     suspend fun listRecords(limit: Int): List<ReadRecordData>
     suspend fun listSmsBlacklistHits(limit: Int): List<ReadSmsBlacklistHitData>
     fun observeSmsBlacklistHits(limit: Int): Flow<List<ReadSmsBlacklistHitData>>
-    suspend fun removeSmsBlacklistHits(list: List<ReadSmsBlacklistHitData>)
+    suspend fun removeSmsBlacklistHits(ids: List<Long>)
     suspend fun restoreSmsBlacklistHits(list: List<ReadSmsBlacklistHitData>)
     suspend fun clearSmsBlacklistHits()
     fun queryAllFlow(): Flow<List<ReadRecordData>>
@@ -17,7 +17,7 @@ interface MessageRecordRepository {
     suspend fun queryAll(): List<ReadRecordData>
     suspend fun insertList(list: List<ReadRecordData>)
     suspend fun insertListAndTrim(list: List<ReadRecordData>, maxCount: Int)
-    suspend fun removeList(list: List<ReadRecordData>)
+    suspend fun removeRecords(ids: List<Long>)
     fun countFlow(): Flow<Long>
     suspend fun clearAll()
     suspend fun deleteRecord(recordId: Long): Boolean

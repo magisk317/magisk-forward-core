@@ -65,6 +65,9 @@ interface ForwardEventDao {
     @Delete
     suspend fun deleteInTx(events: List<ForwardEventEntity>)
 
+    @Query("DELETE FROM forward_event WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
     @Query(
         "SELECT * FROM forward_event WHERE sender IS :sender AND body IS :body AND date = :date AND msg_type = :msgType LIMIT 1",
     )
