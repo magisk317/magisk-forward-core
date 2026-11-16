@@ -1,8 +1,12 @@
 package io.github.magisk317.forward.sender
 
+import jakarta.mail.MessagingException
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.ArrayDeque
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -52,11 +56,30 @@ object SenderRetryPolicy {
     }
 
     fun isTransient(e: Exception): Boolean {
-        return e is IOException
-            || e is SocketTimeoutException
-            || e is UnknownHostException
-            || (e.message?.contains("timeout", ignoreCase = true) == true)
-            || (e.message?.contains("connect", ignoreCase = true) == true)
+        val pending = ArrayDeque<Throwable>()
+        val visited = Collections.newSetFromMap(IdentityHashMap<Throwable, Boolean>())
+        pending.add(e)
+
+        while (pending.isNotEmpty()) {
+            val current = pending.removeFirst()
+            if (!visited.add(current)) continue
+
+            if (
+                current is IOException ||
+                current is SocketTimeoutException ||
+                current is UnknownHostException ||
+                current.message?.contains("timeout", ignoreCase = true) == true ||
+                current.message?.contains("connect", ignoreCase = true) == true
+            ) {
+                return true
+            }
+
+            current.cause?.let(pending::addLast)
+            if (current is MessagingException) {
+                current.nextException?.let(pending::addLast)
+            }
+        }
+        return false
     }
 
     suspend fun <T> withRetry(

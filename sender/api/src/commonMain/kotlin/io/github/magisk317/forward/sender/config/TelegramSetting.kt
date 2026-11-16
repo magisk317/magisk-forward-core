@@ -19,6 +19,7 @@ data class TelegramSetting(
     val proxyUsername: String = "",
     val proxyPassword: String = "",
     val parseMode: String = "HTML",
+    val titleTemplate: String = "",
 ) {
 
 }

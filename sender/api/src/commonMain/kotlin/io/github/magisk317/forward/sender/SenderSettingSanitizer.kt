@@ -321,6 +321,7 @@ object SenderSettingSanitizer {
     fun sanitizeWeworkRobotSetting(raw: WeworkRobotSetting?, rawJson: JsonObject? = null): WeworkRobotSetting {
         val defaults = WeworkRobotSetting()
         val setting = WeworkRobotSetting(
+            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
             webHook = safeString(resolveValue(raw?.webHook, rawJson, "webHook")),
             msgType = safeString(resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
             atAll = safeBoolean(resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
@@ -342,6 +343,7 @@ object SenderSettingSanitizer {
     fun sanitizeWeworkAgentSetting(raw: WeworkAgentSetting?, rawJson: JsonObject? = null): WeworkAgentSetting {
         val defaults = WeworkAgentSetting()
         val setting = WeworkAgentSetting(
+            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
             corpID = safeString(resolveValue(raw?.corpID, rawJson, "corpID")),
             agentID = safeString(resolveValue(raw?.agentID, rawJson, "agentID")),
             secret = safeString(resolveValue(raw?.secret, rawJson, "secret")),
@@ -531,6 +533,7 @@ object SenderSettingSanitizer {
     fun sanitizeTelegramSetting(raw: TelegramSetting?, rawJson: JsonObject? = null): TelegramSetting {
         val defaults = TelegramSetting()
         val setting = TelegramSetting(
+            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
             apiBase = safeString(resolveValue(raw?.apiBase, rawJson, "apiBase")).ifBlank { defaults.apiBase },
             method = safeString(resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
             apiToken = safeString(resolveValue(raw?.apiToken, rawJson, "apiToken")),
@@ -562,6 +565,7 @@ object SenderSettingSanitizer {
     fun sanitizeSmsSetting(raw: SmsSetting?, rawJson: JsonObject? = null): SmsSetting {
         val defaults = SmsSetting()
         val setting = SmsSetting(
+            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
             simSlot = safeInt(resolveValue(raw?.simSlot, rawJson, "simSlot"), defaults.simSlot),
             mobiles = safeString(resolveValue(raw?.mobiles, rawJson, "mobiles")),
             onlyNoNetwork = safeBoolean(

@@ -20,6 +20,7 @@ data class WeworkAgentSetting(
     val proxyAuthenticator: Boolean = false,
     val proxyUsername: String = "",
     val proxyPassword: String = "",
+    val titleTemplate: String = "",
     val customizeAPI: String = "https://qyapi.weixin.qq.com",
 ) {
 

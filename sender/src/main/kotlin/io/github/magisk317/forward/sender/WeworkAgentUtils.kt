@@ -76,7 +76,11 @@ object WeworkAgentUtils {
         val base = if (setting.customizeAPI.isBlank()) "https://qyapi.weixin.qq.com" else setting.customizeAPI
         val url = "$base/cgi-bin/message/send?access_token=$token"
 
-        val content = msgInfo.content
+        val content = if (setting.titleTemplate.isBlank()) {
+            msgInfo.content
+        } else {
+            SenderTemplateRenderer.render(setting.titleTemplate, msgInfo)
+        }
         val json = SenderWireJson.encode(
             buildJsonObject {
                 put("touser", setting.toUser)

@@ -30,7 +30,11 @@ object SmsUtils {
                     context = context,
                     setting = setting,
                     mobiles = mobiles,
-                    content = msgInfo.content,
+                    content = if (setting.titleTemplate.isBlank()) {
+                        msgInfo.content
+                    } else {
+                        SenderTemplateRenderer.render(setting.titleTemplate, msgInfo)
+                    },
                     waitForSentResult = waitForSentResult,
                 )
                 SLog.i(TAG, "SMS send success, targets=${mobiles.size}")

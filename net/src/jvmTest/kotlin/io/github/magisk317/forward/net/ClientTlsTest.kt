@@ -4,15 +4,19 @@ import com.sun.net.httpserver.HttpsConfigurator
 import com.sun.net.httpserver.HttpsExchange
 import com.sun.net.httpserver.HttpsParameters
 import com.sun.net.httpserver.HttpsServer
+import java.io.IOException
 import java.net.InetSocketAddress
+import java.net.SocketException
 import java.security.KeyFactory
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Base64
+import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLException
 import javax.net.ssl.TrustManagerFactory
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -61,13 +65,23 @@ class ClientTlsTest {
         server = MtlsServer.start(requireClientCert = true)
         // Same CA as the passing case, minus the client certificate: the only variable left
         // is the one this test is about.
-        val client = client(ClientTlsConfig(caCert = ConfigFixtures.ca()))
+        val unauthenticatedClient = client(ClientTlsConfig(caCert = ConfigFixtures.ca()))
 
-        val failure = assertThrows(Exception::class.java) { client.get(server!!.url) }
+        val endpoint = server!!
+        assertEquals(CLIENT_CN, client(ConfigFixtures.pkcs12Client()).get(endpoint.url))
+        assertEquals(1, endpoint.handledRequestCount)
+
+        val failure = assertThrows(IOException::class.java) { unauthenticatedClient.get(endpoint.url) }
         assertTrue(
-            failure.causeHasHandshakeError(),
-            "expected a TLS failure, got ${failure.javaClass.name}: ${failure.message}",
+            failure.causeHasTlsRejection(),
+            "expected a TLS rejection, got ${failure.javaClass.name}: ${failure.message}",
         )
+        assertEquals(1, endpoint.handledRequestCount, "the unauthenticated request must not reach the HTTP handler")
+
+        // A fresh authenticated connection still succeeds on the same listener. A dead
+        // server or an arbitrary I/O failure cannot satisfy the rejection contract.
+        assertEquals(CLIENT_CN, client(ConfigFixtures.pkcs12Client()).get(endpoint.url))
+        assertEquals(2, endpoint.handledRequestCount)
     }
 
     @Test
@@ -192,10 +206,20 @@ class ClientTlsTest {
         }
     }
 
-    private fun Exception.causeHasHandshakeError(): Boolean {
+    private fun IOException.causeHasTlsRejection(): Boolean {
         var current: Throwable? = this
         while (current != null) {
-            if (current is javax.net.ssl.SSLException) return true
+            if (current is SSLException) return true
+            // With TLS 1.3 the JDK server can reject the empty client certificate and
+            // close before OkHttp reads the alert. Its HTTP write then sees the peer
+            // close as a broken pipe/reset instead. The handler count and successful
+            // authenticated controls above distinguish this from an unrelated failure.
+            if (
+                current is SocketException &&
+                current.message?.lowercase() in setOf("broken pipe", "connection reset", "connection reset by peer")
+            ) {
+                return true
+            }
             current = current.cause
         }
         return false
@@ -242,7 +266,11 @@ private object ConfigFixtures {
  * no certificate. The handler answers with the peer subject it saw, so a test can tell
  * "the certificate arrived" apart from "the handshake merely completed".
  */
-private class MtlsServer(private val https: HttpsServer) {
+private class MtlsServer(
+    private val https: HttpsServer,
+    private val handledRequests: AtomicInteger,
+) {
+    val handledRequestCount: Int get() = handledRequests.get()
     val url: String get() = "https://127.0.0.1:${https.address.port}/push"
 
     fun stop() = https.stop(0)
@@ -265,7 +293,9 @@ private class MtlsServer(private val https: HttpsServer) {
                     )
                 }
             }
+            val handledRequests = AtomicInteger()
             https.createContext("/push") { exchange ->
+                handledRequests.incrementAndGet()
                 // getPeerPrincipal() throws when the client presented nothing, which is the
                 // normal path for the "no certificate" server; treat it as absent.
                 val session = (exchange as HttpsExchange).getSSLSession()
@@ -277,7 +307,7 @@ private class MtlsServer(private val https: HttpsServer) {
                 exchange.close()
             }
             https.start()
-            return MtlsServer(https)
+            return MtlsServer(https, handledRequests)
         }
 
         private fun serverSslContext(): SSLContext {

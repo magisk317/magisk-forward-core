@@ -16,7 +16,6 @@ import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.Properties
 import io.github.magisk317.xposed.logging.MagiskOtel
 
 object EmailUtils {
@@ -86,13 +85,7 @@ object EmailUtils {
                 throw IllegalArgumentException("请输入授权码/密码，或切换到 OAuth2 身份验证")
             }
 
-            val props = Properties().apply {
-                put("mail.smtp.host", host)
-                put("mail.smtp.port", port)
-                put("mail.smtp.auth", "true")
-                put("mail.smtp.ssl.enable", safeSetting.ssl.toString())
-                put("mail.smtp.starttls.enable", safeSetting.startTls.toString())
-            }
+            val props = EmailSmtpProperties.create(host, port, safeSetting.ssl, safeSetting.startTls)
 
             // For OAuth2, the access token is obtained via the service and used
             // both for the authenticator and the transport fallback path.

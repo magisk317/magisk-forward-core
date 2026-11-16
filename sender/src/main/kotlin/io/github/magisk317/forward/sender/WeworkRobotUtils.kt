@@ -21,7 +21,11 @@ object WeworkRobotUtils {
             senderType = "wework_robot",
             stage = "wework_robot_send",
         ) {
-            val content = msgInfo.content
+            val content = if (setting.titleTemplate.isBlank()) {
+                msgInfo.content
+            } else {
+                SenderTemplateRenderer.render(setting.titleTemplate, msgInfo)
+            }
             val msgType = if (setting.msgType == "markdown") "markdown" else "text"
             val json = SenderWireJson.encode(
                 buildJsonObject {

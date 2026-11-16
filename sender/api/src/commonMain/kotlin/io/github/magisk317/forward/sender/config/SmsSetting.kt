@@ -8,6 +8,7 @@ data class SmsSetting(
     var simSlot: Int = 0,
     var mobiles: String = "",
     var onlyNoNetwork: Boolean = false,
+    val titleTemplate: String = "",
 ) {
 
 }

@@ -93,6 +93,9 @@ object ForwardReceiverPolicy {
         nowMs: Long = System.currentTimeMillis(),
     ): Boolean {
         val key = when {
+            msgType == ForwardBroadcastContract.MSG_TYPE_APP_NOTIFY && !smsCode.isNullOrBlank() ->
+                buildSmsCodeForwardDedupKey(packageName, sender, smsCode)
+
             msgType == ForwardBroadcastContract.MSG_TYPE_APP_NOTIFY ||
                 msgType == ForwardBroadcastContract.MSG_TYPE_CALL_NOTIFY ->
                 buildNotifyDedupKey(msgType, packageName, sender, body, notifyChannelId)
@@ -108,7 +111,7 @@ object ForwardReceiverPolicy {
         } ?: return false
 
         val previous = recentNotify[key]
-        if (previous != null && nowMs - previous < NOTIFY_DEDUP_WINDOW_MS) {
+        if (previous != null && nowMs - previous <= NOTIFY_DEDUP_WINDOW_MS) {
             return true
         }
         recentNotify[key] = nowMs

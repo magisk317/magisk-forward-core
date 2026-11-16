@@ -1,26 +1,35 @@
 package io.github.magisk317.forward.runtime.ingress
 
 import android.content.Intent
+import io.github.magisk317.forward.contract.ForwardBroadcastContract as WireContract
 import io.github.magisk317.xposed.runtime.contract.sim.SmsRoutingIntentExtras
-import kotlin.math.abs
 
+/**
+ * Consumer-side read/write surface for forwarded broadcasts.
+ *
+ * The wire keys are single-sourced from the producer-side [WireContract] — one
+ * IPC channel carries one key set, and the historical duplicate literals
+ * (`EXTRA_MSG_TYPE` vs `EXTRA_MESSAGE_TYPE`, a second `buildEventId`) drifted
+ * once already. Only the blacklist-hit extras live here: the blacklist hit
+ * record is a consumer-side concept the producer never writes.
+ */
 object ForwardBroadcastContract {
-    const val EXTRA_EVENT_ID = "event_id"
-    const val EXTRA_SENDER = "sender"
-    const val EXTRA_BODY = "body"
-    const val EXTRA_DATE = "date"
-    const val EXTRA_COMPANY = "company"
-    const val EXTRA_SMS_CODE = "smsCode"
-    const val EXTRA_PACKAGE_NAME = "packageName"
-    const val EXTRA_NOTIFY_CHANNEL_ID = "notify_channel_id"
-    const val EXTRA_MSG_TYPE = "msgType"
-    const val EXTRA_FORWARD_SOURCE = "forward_source"
-    const val EXTRA_CALL_STAGE = "call_stage"
-    const val EXTRA_CALL_TYPE = "call_type"
-    const val EXTRA_IPC_TOKEN = "ipc_token"
-    const val EXTRA_SIM_SLOT = SmsRoutingIntentExtras.EXTRA_SIM_SLOT
-    const val EXTRA_SUB_ID = SmsRoutingIntentExtras.EXTRA_SUB_ID
-    const val EXTRA_APP_ICON = "app_icon"
+    const val EXTRA_EVENT_ID = WireContract.EXTRA_EVENT_ID
+    const val EXTRA_SENDER = WireContract.EXTRA_SENDER
+    const val EXTRA_BODY = WireContract.EXTRA_BODY
+    const val EXTRA_DATE = WireContract.EXTRA_DATE
+    const val EXTRA_COMPANY = WireContract.EXTRA_COMPANY
+    const val EXTRA_SMS_CODE = WireContract.EXTRA_SMS_CODE
+    const val EXTRA_PACKAGE_NAME = WireContract.EXTRA_PACKAGE_NAME
+    const val EXTRA_NOTIFY_CHANNEL_ID = WireContract.EXTRA_NOTIFY_CHANNEL_ID
+    const val EXTRA_MSG_TYPE = WireContract.EXTRA_MESSAGE_TYPE
+    const val EXTRA_FORWARD_SOURCE = WireContract.EXTRA_FORWARD_SOURCE
+    const val EXTRA_CALL_STAGE = WireContract.EXTRA_CALL_STAGE
+    const val EXTRA_CALL_TYPE = WireContract.EXTRA_CALL_TYPE
+    const val EXTRA_IPC_TOKEN = WireContract.EXTRA_IPC_TOKEN
+    const val EXTRA_SIM_SLOT = WireContract.EXTRA_SIM_SLOT
+    const val EXTRA_SUB_ID = WireContract.EXTRA_SUB_ID
+    const val EXTRA_APP_ICON = WireContract.EXTRA_APP_ICON
     const val EXTRA_MATCH_TYPE = "blacklist_match_type"
     const val EXTRA_PATTERN = "blacklist_pattern"
     const val EXTRA_ACTION_DELETE = "blacklist_action_delete"
@@ -88,9 +97,6 @@ object ForwardBroadcastContract {
         return SmsRoutingIntentExtras.readIntExtra(intent, *keys)
     }
 
-    fun buildEventId(prefix: String, seed: String): String {
-        val now = System.currentTimeMillis().toString(36)
-        val suffix = abs((seed + now).hashCode()).toString(36)
-        return "${prefix}_${now}_$suffix"
-    }
+    fun buildEventId(prefix: String, seed: String): String =
+        WireContract.buildEventId(prefix, seed)
 }

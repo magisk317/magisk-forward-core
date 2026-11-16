@@ -123,6 +123,7 @@ object SenderSettingSchemas {
             field("atAll", SenderSettingFieldType.BOOLEAN, "q", defaultValue = "false"),
             field("atUserIds", aliases = arrayOf("r")),
             field("atMobiles", aliases = arrayOf("s")),
+            field("titleTemplate", aliases = arrayOf("t")),
         ),
         schema(
             SenderType.WEWORK_AGENT,
@@ -140,6 +141,7 @@ object SenderSettingSchemas {
             field("proxyUsername", aliases = arrayOf("z")),
             field("proxyPassword", SenderSettingFieldType.SECRET, "A"),
             field("customizeAPI", aliases = arrayOf("B"), defaultValue = "https://qyapi.weixin.qq.com"),
+            field("titleTemplate", aliases = arrayOf("C")),
         ),
         schema(
             SenderType.SERVERCHAN,
@@ -162,12 +164,14 @@ object SenderSettingSchemas {
             field("proxyUsername", aliases = arrayOf("w")),
             field("proxyPassword", SenderSettingFieldType.SECRET, "x"),
             field("parseMode", aliases = arrayOf("y"), defaultValue = "HTML", options = arrayOf("HTML", "MarkdownV2")),
+            field("titleTemplate", aliases = arrayOf("title")),
         ),
         schema(
             SenderType.SMS,
             field("simSlot", SenderSettingFieldType.INTEGER, "o", defaultValue = "0"),
             field("mobiles", requiredForEnable = true, aliases = arrayOf("p")),
             field("onlyNoNetwork", SenderSettingFieldType.BOOLEAN, "q", defaultValue = "false"),
+            field("titleTemplate", aliases = arrayOf("r")),
         ),
         schema(
             SenderType.FEISHU,

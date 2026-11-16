@@ -2,14 +2,13 @@ package io.github.magisk317.forward.sender
 
 import io.github.magisk317.forward.engine.model.CallTypeLabelFormatter
 import io.github.magisk317.forward.engine.model.MsgInfo
+import io.github.magisk317.forward.engine.service.TemplateSyntax
 import io.github.magisk317.xposed.contract.sim.SimSlotLabelFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 object SenderTemplateRenderer {
-    // 与 MessageFormatter.TIME_PATTERN 保持一致，避免同名变量在标题/正文两条管线输出不同格式
-    private const val TIME_PATTERN = "yyyy.MM.dd HH:mm:ss"
 
     fun renderTitle(template: String, msgInfo: MsgInfo): String {
         return render(
@@ -25,15 +24,17 @@ object SenderTemplateRenderer {
         receiveTime: String = defaultReceiveTime(msgInfo),
         valueTransform: (String) -> String = { it },
     ): String {
-        var rendered = raw
-        braceValues(msgInfo, timestamp, receiveTime).forEach { (name, value) ->
-            rendered = rendered
-                .replace("{{$name}}", valueTransform(value))
-                .replace("{{${name.lowercase(Locale.ROOT)}}}", valueTransform(value))
-        }
-        bracketValues(msgInfo, timestamp, receiveTime).forEach { (name, value) ->
-            rendered = rendered.replace("[$name]", valueTransform(value))
-        }
+        var rendered = TemplateSyntax.renderBraces(
+            raw = raw,
+            values = braceValues(msgInfo, timestamp, receiveTime),
+            includeLowercase = true,
+            valueTransform = valueTransform,
+        )
+        rendered = TemplateSyntax.renderBrackets(
+            raw = rendered,
+            values = bracketValues(msgInfo, timestamp, receiveTime),
+            valueTransform = valueTransform,
+        )
         return rendered
     }
 
@@ -122,13 +123,13 @@ object SenderTemplateRenderer {
      * （需要【】由用户在模板里自己输入）；最终回退发件人。
      */
     private fun titleValue(msgInfo: MsgInfo): String {
-        return msgInfo.title.ifBlank { simInfoValue(msgInfo).ifBlank { msgInfo.from } }
+        return TemplateSyntax.resolveTitle(msgInfo.title, simInfoValue(msgInfo), msgInfo.from)
     }
 
     private fun simInfoValue(msgInfo: MsgInfo): String = msgInfo.simInfo.trim()
 
     private fun formatTime(epochMillis: Long): String {
-        return SimpleDateFormat(TIME_PATTERN, Locale.getDefault()).format(Date(epochMillis))
+        return SimpleDateFormat(TemplateSyntax.TIME_PATTERN, Locale.getDefault()).format(Date(epochMillis))
     }
 
     private fun defaultReceiveTime(msgInfo: MsgInfo): String {

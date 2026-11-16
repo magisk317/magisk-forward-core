@@ -15,7 +15,6 @@ class MessageFormatter(
     private val simSlotRemarkResolver: suspend (Int) -> String = { "" },
 ) {
     private companion object {
-        private const val TIME_PATTERN = "yyyy.MM.dd HH:mm:ss"
         private val EMPTY_VALUE_LINE_REGEX = Regex("^[^:：\\n]+[:：]\\s*$")
         private val DEFAULT_TEMPLATE = """
             来自：{{FROM}}
@@ -49,8 +48,8 @@ class MessageFormatter(
         }
 
         val appName = if (payloadContext.appName.isNotBlank()) payloadContext.appName else systemInfoProvider.resolveAppName(event.packageName)
-        val receiveTime = SimpleDateFormat(TIME_PATTERN, Locale.getDefault()).format(Date(event.timestamp))
-        val currentTimeStr = SimpleDateFormat(TIME_PATTERN, Locale.getDefault()).format(Date(env.currentTime))
+        val receiveTime = SimpleDateFormat(TemplateSyntax.TIME_PATTERN, Locale.getDefault()).format(Date(event.timestamp))
+        val currentTimeStr = SimpleDateFormat(TemplateSyntax.TIME_PATTERN, Locale.getDefault()).format(Date(env.currentTime))
 
         val variables = mapOf(
             "FROM" to event.sender,
@@ -64,7 +63,7 @@ class MessageFormatter(
             "PHONE_AREA" to event.phoneArea,
             "PACKAGE_NAME" to event.packageName,
             "APP_NAME" to appName,
-            "TITLE" to payloadContext.title.ifBlank { event.companyOrAppName.ifBlank { event.sender } },
+            "TITLE" to TemplateSyntax.resolveTitle(payloadContext.title, event.companyOrAppName, event.sender),
             "MSG" to payloadContext.message.ifBlank { event.body },
             "BATTERY_PCT" to env.battery.percent,
             "BATTERY_STATUS" to env.battery.status,
@@ -82,10 +81,7 @@ class MessageFormatter(
             "APP_ICON" to event.appIcon,
         )
 
-        var rendered = template
-        variables.forEach { (name, value) ->
-            rendered = rendered.replace("{{$name}}", value)
-        }
+        var rendered = TemplateSyntax.renderBraces(template, variables)
 
         rendered = when (event.messageType) {
             MessageType.APP_NOTIFY -> rendered

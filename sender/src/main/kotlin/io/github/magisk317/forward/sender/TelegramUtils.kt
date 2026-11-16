@@ -28,10 +28,11 @@ object TelegramUtils {
             senderType = "telegram",
             stage = "telegram_send",
         ) {
+            val title = SenderTemplateRenderer.renderTitle(setting.titleTemplate, msgInfo)
             val content = if (setting.parseMode == "MarkdownV2") {
-                "*信息驿站: ${msgInfo.from.escapeMarkdownV2()}*\n${msgInfo.content.escapeMarkdownV2()}"
+                "*${title.escapeMarkdownV2()}*\n${msgInfo.content.escapeMarkdownV2()}"
             } else {
-                "<b>信息驿站: ${msgInfo.from}</b>\n${msgInfo.content}"
+                "<b>$title</b>\n${msgInfo.content}"
             }
 
             val base = setting.apiBase.ifBlank { "https://api.telegram.org" }.trimEnd('/')

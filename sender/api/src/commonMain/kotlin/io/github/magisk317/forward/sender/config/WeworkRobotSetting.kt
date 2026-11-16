@@ -10,6 +10,7 @@ data class WeworkRobotSetting(
     var atAll: Boolean = false,
     var atUserIds: String = "",
     var atMobiles: String = "",
+    val titleTemplate: String = "",
 ) {
 
 }
