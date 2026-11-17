@@ -175,7 +175,7 @@ object SenderSettingSanitizer {
         serializer: KSerializer<T>,
         sanitizer: (T?, JsonObject?) -> T,
     ): String {
-        return SenderSettingJson.encode(serializer, sanitizer(parseSetting(json, serializer), rawJson))
+        return SenderSettingJson.encode(serializer, sanitizer(SenderSettingFieldRules.parseSetting(json, serializer), rawJson))
     }
 
     fun sanitizeDingtalkGroupRobotSetting(
@@ -184,15 +184,15 @@ object SenderSettingSanitizer {
     ): DingtalkGroupRobotSetting {
         val defaults = DingtalkGroupRobotSetting()
         val setting = DingtalkGroupRobotSetting(
-            token = safeString(resolveValue(raw?.token, rawJson, "token")),
-            secret = safeString(resolveValue(raw?.secret, rawJson, "secret")),
-            atAll = safeBoolean(resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
-            atMobiles = safeString(resolveValue(raw?.atMobiles, rawJson, "atMobiles")),
-            atDingtalkIds = safeString(resolveValue(raw?.atDingtalkIds, rawJson, "atDingtalkIds")),
-            msgtype = safeString(resolveValue(raw?.msgtype, rawJson, "msgtype")).ifBlank { defaults.msgtype },
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            token = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.token, rawJson, "token")),
+            secret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.secret, rawJson, "secret")),
+            atAll = SenderSettingFieldRules.safeBoolean(SenderSettingFieldRules.resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
+            atMobiles = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.atMobiles, rawJson, "atMobiles")),
+            atDingtalkIds = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.atDingtalkIds, rawJson, "atDingtalkIds")),
+            msgtype = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgtype, rawJson, "msgtype")).ifBlank { defaults.msgtype },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "token" to setting.token,
             "secret" to setting.secret,
             "msgtype" to setting.msgtype,
@@ -206,35 +206,35 @@ object SenderSettingSanitizer {
 
     fun sanitizeEmailSetting(raw: EmailSetting?, rawJson: JsonObject? = null): EmailSetting {
         val defaults = EmailSetting()
-        val fromEmail = safeString(resolveValue(raw?.fromEmail, rawJson, "fromEmail"))
-        val authEmail = safeString(resolveValue(raw?.authEmail, rawJson, "authEmail")).ifBlank { fromEmail }
-        val alias = safeString(resolveValue(raw?.fromEmailAlias, rawJson, "fromEmailAlias"))
-            .ifBlank { safeString(resolveValue(raw?.nickname, rawJson, "nickname")) }
+        val fromEmail = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.fromEmail, rawJson, "fromEmail"))
+        val authEmail = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.authEmail, rawJson, "authEmail")).ifBlank { fromEmail }
+        val alias = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.fromEmailAlias, rawJson, "fromEmailAlias"))
+            .ifBlank { SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.nickname, rawJson, "nickname")) }
         val setting = EmailSetting(
-            mailType = safeString(resolveValue(raw?.mailType, rawJson, "mailType")),
+            mailType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.mailType, rawJson, "mailType")),
             authEmail = authEmail,
             fromEmail = fromEmail,
-            pwd = safeString(resolveValue(raw?.pwd, rawJson, "pwd")),
-            nickname = safeString(resolveValue(raw?.nickname, rawJson, "nickname")).ifBlank { alias },
-            host = safeString(resolveValue(raw?.host, rawJson, "host")),
-            port = safeString(resolveValue(raw?.port, rawJson, "port")),
-            ssl = safeBoolean(resolveValue(raw?.ssl, rawJson, "ssl"), defaults.ssl),
-            startTls = safeBoolean(resolveValue(raw?.startTls, rawJson, "startTls"), defaults.startTls),
-            title = safeString(resolveValue(raw?.title, rawJson, "title")),
-            recipients = safeEmailRecipients(resolveValue(raw?.recipients, rawJson, "recipients")),
-            toEmail = safeString(resolveValue(raw?.toEmail, rawJson, "toEmail")),
-            keystore = safeString(resolveValue(raw?.keystore, rawJson, "keystore")),
-            password = safeString(resolveValue(raw?.password, rawJson, "password")),
-            encryptionProtocol = safeString(resolveValue(raw?.encryptionProtocol, rawJson, "encryptionProtocol"))
+            pwd = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.pwd, rawJson, "pwd")),
+            nickname = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.nickname, rawJson, "nickname")).ifBlank { alias },
+            host = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.host, rawJson, "host")),
+            port = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.port, rawJson, "port")),
+            ssl = SenderSettingFieldRules.safeBoolean(SenderSettingFieldRules.resolveValue(raw?.ssl, rawJson, "ssl"), defaults.ssl),
+            startTls = SenderSettingFieldRules.safeBoolean(SenderSettingFieldRules.resolveValue(raw?.startTls, rawJson, "startTls"), defaults.startTls),
+            title = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.title, rawJson, "title")),
+            recipients = SenderSettingFieldRules.safeEmailRecipients(SenderSettingFieldRules.resolveValue(raw?.recipients, rawJson, "recipients")),
+            toEmail = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.toEmail, rawJson, "toEmail")),
+            keystore = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.keystore, rawJson, "keystore")),
+            password = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.password, rawJson, "password")),
+            encryptionProtocol = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.encryptionProtocol, rawJson, "encryptionProtocol"))
                 .ifBlank { defaults.encryptionProtocol },
             fromEmailAlias = alias,
-            authMethod = safeString(resolveValue(raw?.authMethod, rawJson, "authMethod"))
+            authMethod = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.authMethod, rawJson, "authMethod"))
                 .ifBlank { defaults.authMethod },
-            oauth2ClientId = safeString(resolveValue(raw?.oauth2ClientId, rawJson, "oauth2ClientId")),
-            oauth2TenantId = safeString(resolveValue(raw?.oauth2TenantId, rawJson, "oauth2TenantId")),
-            oauth2CredentialId = safeString(resolveValue(raw?.oauth2CredentialId, rawJson, "oauth2CredentialId")),
+            oauth2ClientId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.oauth2ClientId, rawJson, "oauth2ClientId")),
+            oauth2TenantId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.oauth2TenantId, rawJson, "oauth2TenantId")),
+            oauth2CredentialId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.oauth2CredentialId, rawJson, "oauth2CredentialId")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "authEmail" to setting.authEmail,
             "fromEmail" to setting.fromEmail,
             "host" to setting.host,
@@ -264,22 +264,22 @@ object SenderSettingSanitizer {
     fun sanitizeBarkSetting(raw: BarkSetting?, rawJson: JsonObject? = null): BarkSetting {
         val defaults = BarkSetting()
         val setting = BarkSetting(
-            server = safeString(resolveValue(raw?.server, rawJson, "server")),
-            group = safeString(resolveValue(raw?.group, rawJson, "group")),
-            icon = safeString(resolveValue(raw?.icon, rawJson, "icon")),
-            sound = safeString(resolveValue(raw?.sound, rawJson, "sound")),
-            badge = safeString(resolveValue(raw?.badge, rawJson, "badge")),
-            url = safeString(resolveValue(raw?.url, rawJson, "url")),
-            level = safeString(resolveValue(raw?.level, rawJson, "level")).ifBlank { defaults.level },
-            title = safeString(resolveValue(raw?.title, rawJson, "title")),
-            transformation = safeString(resolveValue(raw?.transformation, rawJson, "transformation"))
+            server = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.server, rawJson, "server")),
+            group = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.group, rawJson, "group")),
+            icon = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.icon, rawJson, "icon")),
+            sound = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.sound, rawJson, "sound")),
+            badge = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.badge, rawJson, "badge")),
+            url = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.url, rawJson, "url")),
+            level = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.level, rawJson, "level")).ifBlank { defaults.level },
+            title = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.title, rawJson, "title")),
+            transformation = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.transformation, rawJson, "transformation"))
                 .ifBlank { defaults.transformation },
-            key = safeString(resolveValue(raw?.key, rawJson, "key")),
-            iv = safeString(resolveValue(raw?.iv, rawJson, "iv")),
-            call = safeString(resolveValue(raw?.call, rawJson, "call")),
-            autoCopy = safeString(resolveValue(raw?.autoCopy, rawJson, "autoCopy")),
+            key = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.key, rawJson, "key")),
+            iv = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.iv, rawJson, "iv")),
+            call = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.call, rawJson, "call")),
+            autoCopy = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.autoCopy, rawJson, "autoCopy")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "server" to setting.server,
             "url" to setting.url,
             "level" to setting.level,
@@ -296,39 +296,39 @@ object SenderSettingSanitizer {
     fun sanitizeWebhookSetting(raw: WebhookSetting?, rawJson: JsonObject? = null): WebhookSetting {
         val defaults = WebhookSetting()
         val setting = WebhookSetting(
-            method = safeString(resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
-            webServer = safeString(resolveValue(raw?.webServer, rawJson, "webServer")),
-            secret = safeString(resolveValue(raw?.secret, rawJson, "secret")),
-            response = safeString(resolveValue(raw?.response, rawJson, "response")),
-            webParams = safeString(resolveValue(raw?.webParams, rawJson, "webParams")),
-            headers = safeMapStringString(resolveValue(raw?.headers, rawJson, "headers")),
-            proxyType = safeProxyType(resolveValue(raw?.proxyType, rawJson, "proxyType")),
-            proxyHost = safeString(resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
-            proxyPort = safeString(resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
-            proxyAuthenticator = safeBoolean(
-                resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
+            method = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
+            webServer = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.webServer, rawJson, "webServer")),
+            secret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.secret, rawJson, "secret")),
+            response = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.response, rawJson, "response")),
+            webParams = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.webParams, rawJson, "webParams")),
+            headers = SenderSettingFieldRules.safeMapStringString(SenderSettingFieldRules.resolveValue(raw?.headers, rawJson, "headers")),
+            proxyType = SenderSettingFieldRules.safeProxyType(SenderSettingFieldRules.resolveValue(raw?.proxyType, rawJson, "proxyType")),
+            proxyHost = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
+            proxyPort = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
+            proxyAuthenticator = SenderSettingFieldRules.safeBoolean(
+                SenderSettingFieldRules.resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
                 defaults.proxyAuthenticator,
             ),
-            proxyUsername = safeString(resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
-            proxyPassword = safeString(resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
-            clientCert = safeString(resolveValue(raw?.clientCert, rawJson, "clientCert")),
-            clientCertPassword = safeString(resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
-            caCert = safeString(resolveValue(raw?.caCert, rawJson, "caCert")),
+            proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
+            proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
+            clientCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCert, rawJson, "clientCert")),
+            clientCertPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
+            caCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.caCert, rawJson, "caCert")),
         )
-        return repairWebhookSetting(setting)
+        return SenderSettingRepair.repairWebhookSetting(setting)
     }
 
     fun sanitizeWeworkRobotSetting(raw: WeworkRobotSetting?, rawJson: JsonObject? = null): WeworkRobotSetting {
         val defaults = WeworkRobotSetting()
         val setting = WeworkRobotSetting(
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            webHook = safeString(resolveValue(raw?.webHook, rawJson, "webHook")),
-            msgType = safeString(resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
-            atAll = safeBoolean(resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
-            atUserIds = safeString(resolveValue(raw?.atUserIds, rawJson, "atUserIds")),
-            atMobiles = safeString(resolveValue(raw?.atMobiles, rawJson, "atMobiles")),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            webHook = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.webHook, rawJson, "webHook")),
+            msgType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
+            atAll = SenderSettingFieldRules.safeBoolean(SenderSettingFieldRules.resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
+            atUserIds = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.atUserIds, rawJson, "atUserIds")),
+            atMobiles = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.atMobiles, rawJson, "atMobiles")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "webHook" to setting.webHook,
             "msgType" to setting.msgType,
             "atAll" to setting.atAll,
@@ -343,27 +343,27 @@ object SenderSettingSanitizer {
     fun sanitizeWeworkAgentSetting(raw: WeworkAgentSetting?, rawJson: JsonObject? = null): WeworkAgentSetting {
         val defaults = WeworkAgentSetting()
         val setting = WeworkAgentSetting(
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            corpID = safeString(resolveValue(raw?.corpID, rawJson, "corpID")),
-            agentID = safeString(resolveValue(raw?.agentID, rawJson, "agentID")),
-            secret = safeString(resolveValue(raw?.secret, rawJson, "secret")),
-            atAll = safeBoolean(resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
-            toUser = safeString(resolveValue(raw?.toUser, rawJson, "toUser")).ifBlank { defaults.toUser },
-            toParty = safeString(resolveValue(raw?.toParty, rawJson, "toParty")),
-            toTag = safeString(resolveValue(raw?.toTag, rawJson, "toTag")),
-            proxyType = safeProxyType(resolveValue(raw?.proxyType, rawJson, "proxyType")),
-            proxyHost = safeString(resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
-            proxyPort = safeString(resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
-            proxyAuthenticator = safeBoolean(
-                resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            corpID = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.corpID, rawJson, "corpID")),
+            agentID = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.agentID, rawJson, "agentID")),
+            secret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.secret, rawJson, "secret")),
+            atAll = SenderSettingFieldRules.safeBoolean(SenderSettingFieldRules.resolveValue(raw?.atAll, rawJson, "atAll"), defaults.atAll),
+            toUser = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.toUser, rawJson, "toUser")).ifBlank { defaults.toUser },
+            toParty = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.toParty, rawJson, "toParty")),
+            toTag = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.toTag, rawJson, "toTag")),
+            proxyType = SenderSettingFieldRules.safeProxyType(SenderSettingFieldRules.resolveValue(raw?.proxyType, rawJson, "proxyType")),
+            proxyHost = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
+            proxyPort = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
+            proxyAuthenticator = SenderSettingFieldRules.safeBoolean(
+                SenderSettingFieldRules.resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
                 defaults.proxyAuthenticator,
             ),
-            proxyUsername = safeString(resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
-            proxyPassword = safeString(resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
-            customizeAPI = safeString(resolveValue(raw?.customizeAPI, rawJson, "customizeAPI"))
+            proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
+            proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
+            customizeAPI = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.customizeAPI, rawJson, "customizeAPI"))
                 .ifBlank { defaults.customizeAPI },
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "corpID" to setting.corpID,
             "agentID" to setting.agentID,
             "secret" to setting.secret,
@@ -389,12 +389,12 @@ object SenderSettingSanitizer {
 
     fun sanitizeServerchanSetting(raw: ServerchanSetting?, rawJson: JsonObject? = null): ServerchanSetting {
         val setting = ServerchanSetting(
-            sendKey = safeString(resolveValue(raw?.sendKey, rawJson, "sendKey")),
-            channel = safeString(resolveValue(raw?.channel, rawJson, "channel")),
-            openid = safeString(resolveValue(raw?.openid, rawJson, "openid")),
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            sendKey = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.sendKey, rawJson, "sendKey")),
+            channel = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.channel, rawJson, "channel")),
+            openid = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.openid, rawJson, "openid")),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "sendKey" to setting.sendKey,
             "channel" to setting.channel,
             "openid" to setting.openid,
@@ -409,17 +409,17 @@ object SenderSettingSanitizer {
     fun sanitizePushplusSetting(raw: PushplusSetting?, rawJson: JsonObject? = null): PushplusSetting {
         val defaults = PushplusSetting()
         val setting = PushplusSetting(
-            website = safeString(resolveValue(raw?.website, rawJson, "website")).ifBlank { defaults.website },
-            token = safeString(resolveValue(raw?.token, rawJson, "token")),
-            topic = safeString(resolveValue(raw?.topic, rawJson, "topic")),
-            template = safeString(resolveValue(raw?.template, rawJson, "template")),
-            channel = safeString(resolveValue(raw?.channel, rawJson, "channel")),
-            webhook = safeString(resolveValue(raw?.webhook, rawJson, "webhook")),
-            callbackUrl = safeString(resolveValue(raw?.callbackUrl, rawJson, "callbackUrl")),
-            validTime = safeString(resolveValue(raw?.validTime, rawJson, "validTime")),
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            website = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.website, rawJson, "website")).ifBlank { defaults.website },
+            token = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.token, rawJson, "token")),
+            topic = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.topic, rawJson, "topic")),
+            template = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.template, rawJson, "template")),
+            channel = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.channel, rawJson, "channel")),
+            webhook = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.webhook, rawJson, "webhook")),
+            callbackUrl = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.callbackUrl, rawJson, "callbackUrl")),
+            validTime = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.validTime, rawJson, "validTime")),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "website" to setting.website,
             "token" to setting.token,
             "webhook" to setting.webhook,
@@ -438,12 +438,12 @@ object SenderSettingSanitizer {
     fun sanitizePushdeerSetting(raw: PushdeerSetting?, rawJson: kotlinx.serialization.json.JsonObject? = null): PushdeerSetting {
         val defaults = PushdeerSetting()
         val setting = PushdeerSetting(
-            server = safeString(resolveValue(raw?.server, rawJson, "server")),
-            pushkey = safeString(resolveValue(raw?.pushkey, rawJson, "pushkey")),
-            type = safeString(resolveValue(raw?.type, rawJson, "type")),
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            server = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.server, rawJson, "server")),
+            pushkey = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.pushkey, rawJson, "pushkey")),
+            type = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.type, rawJson, "type")),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "server" to setting.server,
             "pushkey" to setting.pushkey,
             "type" to setting.type,
@@ -460,13 +460,13 @@ object SenderSettingSanitizer {
     fun sanitizeYunhuSetting(raw: YunhuSetting?, rawJson: JsonObject? = null): YunhuSetting {
         val defaults = YunhuSetting()
         val setting = YunhuSetting(
-            token = safeString(resolveValue(raw?.token, rawJson, "token")),
-            recvId = safeString(resolveValue(raw?.recvId, rawJson, "recvId")),
-            recvType = safeString(resolveValue(raw?.recvType, rawJson, "recvType")).ifBlank { defaults.recvType },
-            contentType = safeString(resolveValue(raw?.contentType, rawJson, "contentType")).ifBlank { defaults.contentType },
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            token = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.token, rawJson, "token")),
+            recvId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.recvId, rawJson, "recvId")),
+            recvType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.recvType, rawJson, "recvType")).ifBlank { defaults.recvType },
+            contentType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.contentType, rawJson, "contentType")).ifBlank { defaults.contentType },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "token" to setting.token,
             "recvId" to setting.recvId,
             "recvType" to setting.recvType,
@@ -482,26 +482,26 @@ object SenderSettingSanitizer {
 
     fun sanitizeMatrixSetting(raw: MatrixSetting?, rawJson: JsonObject? = null): MatrixSetting {
         val defaults = MatrixSetting()
-        val accessToken = resolveMatrixAccessToken(raw, rawJson)
+        val accessToken = SenderSettingFieldRules.resolveMatrixAccessToken(raw, rawJson)
         val setting = MatrixSetting(
-            homeserver = safeString(resolveValue(raw?.homeserver, rawJson, "homeserver")).ifBlank { defaults.homeserver },
+            homeserver = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.homeserver, rawJson, "homeserver")).ifBlank { defaults.homeserver },
             accessToken = accessToken,
-            roomId = safeString(resolveValue(raw?.roomId, rawJson, "roomId")),
-            messageType = safeString(resolveValue(raw?.messageType, rawJson, "messageType")).ifBlank { defaults.messageType },
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            username = safeString(resolveValue(raw?.username, rawJson, "username")),
-            password = safeString(resolveValue(raw?.password, rawJson, "password")),
-            proxyType = safeProxyType(resolveValue(raw?.proxyType, rawJson, "proxyType")),
-            proxyHost = safeString(resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
-            proxyPort = safeString(resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
-            proxyAuthenticator = safeBoolean(
-                resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
+            roomId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.roomId, rawJson, "roomId")),
+            messageType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.messageType, rawJson, "messageType")).ifBlank { defaults.messageType },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            username = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.username, rawJson, "username")),
+            password = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.password, rawJson, "password")),
+            proxyType = SenderSettingFieldRules.safeProxyType(SenderSettingFieldRules.resolveValue(raw?.proxyType, rawJson, "proxyType")),
+            proxyHost = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
+            proxyPort = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
+            proxyAuthenticator = SenderSettingFieldRules.safeBoolean(
+                SenderSettingFieldRules.resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
                 defaults.proxyAuthenticator,
             ),
-            proxyUsername = safeString(resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
-            proxyPassword = safeString(resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
+            proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
+            proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "homeserver" to setting.homeserver,
             "roomId" to setting.roomId,
             "messageType" to setting.messageType,
@@ -533,13 +533,13 @@ object SenderSettingSanitizer {
     fun sanitizeTelegramSetting(raw: TelegramSetting?, rawJson: JsonObject? = null): TelegramSetting {
         val defaults = TelegramSetting()
         val setting = TelegramSetting(
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            apiBase = safeString(resolveValue(raw?.apiBase, rawJson, "apiBase")).ifBlank { defaults.apiBase },
-            method = safeString(resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
-            apiToken = safeString(resolveValue(raw?.apiToken, rawJson, "apiToken")),
-            chatId = safeString(resolveValue(raw?.chatId, rawJson, "chatId")),
-            messageThreadId = safeString(
-                resolveValue(
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            apiBase = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.apiBase, rawJson, "apiBase")).ifBlank { defaults.apiBase },
+            method = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
+            apiToken = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.apiToken, rawJson, "apiToken")),
+            chatId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.chatId, rawJson, "chatId")),
+            messageThreadId = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(
                     raw?.messageThreadId,
                     rawJson,
                     "messageThreadId",
@@ -548,32 +548,32 @@ object SenderSettingSanitizer {
                     "message_thread_id",
                 ),
             ),
-            proxyType = safeProxyType(resolveValue(raw?.proxyType, rawJson, "proxyType")),
-            proxyHost = safeString(resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
-            proxyPort = safeString(resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
-            proxyAuthenticator = safeBoolean(
-                resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
+            proxyType = SenderSettingFieldRules.safeProxyType(SenderSettingFieldRules.resolveValue(raw?.proxyType, rawJson, "proxyType")),
+            proxyHost = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
+            proxyPort = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
+            proxyAuthenticator = SenderSettingFieldRules.safeBoolean(
+                SenderSettingFieldRules.resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
                 defaults.proxyAuthenticator,
             ),
-            proxyUsername = safeString(resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
-            proxyPassword = safeString(resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
-            parseMode = safeString(resolveValue(raw?.parseMode, rawJson, "parseMode")).ifBlank { defaults.parseMode },
+            proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
+            proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
+            parseMode = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.parseMode, rawJson, "parseMode")).ifBlank { defaults.parseMode },
         )
-        return repairTelegramSetting(setting)
+        return SenderSettingRepair.repairTelegramSetting(setting)
     }
 
     fun sanitizeSmsSetting(raw: SmsSetting?, rawJson: JsonObject? = null): SmsSetting {
         val defaults = SmsSetting()
         val setting = SmsSetting(
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            simSlot = safeInt(resolveValue(raw?.simSlot, rawJson, "simSlot"), defaults.simSlot),
-            mobiles = safeString(resolveValue(raw?.mobiles, rawJson, "mobiles")),
-            onlyNoNetwork = safeBoolean(
-                resolveValue(raw?.onlyNoNetwork, rawJson, "onlyNoNetwork"),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            simSlot = SenderSettingFieldRules.safeInt(SenderSettingFieldRules.resolveValue(raw?.simSlot, rawJson, "simSlot"), defaults.simSlot),
+            mobiles = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.mobiles, rawJson, "mobiles")),
+            onlyNoNetwork = SenderSettingFieldRules.safeBoolean(
+                SenderSettingFieldRules.resolveValue(raw?.onlyNoNetwork, rawJson, "onlyNoNetwork"),
                 defaults.onlyNoNetwork,
             ),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "simSlot" to setting.simSlot,
             "mobiles" to setting.mobiles,
             "onlyNoNetwork" to setting.onlyNoNetwork,
@@ -588,22 +588,22 @@ object SenderSettingSanitizer {
     fun sanitizeFeishuSetting(raw: FeishuSetting?, rawJson: JsonObject? = null): FeishuSetting {
         val defaults = FeishuSetting()
         val setting = FeishuSetting(
-            webhook = safeString(resolveValue(raw?.webhook, rawJson, "webhook")),
-            secret = safeString(resolveValue(raw?.secret, rawJson, "secret")),
-            msgType = safeString(resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            messageCard = safeString(resolveValue(raw?.messageCard, rawJson, "messageCard")),
+            webhook = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.webhook, rawJson, "webhook")),
+            secret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.secret, rawJson, "secret")),
+            msgType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            messageCard = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.messageCard, rawJson, "messageCard")),
         )
-        return repairFeishuSetting(setting)
+        return SenderSettingRepair.repairFeishuSetting(setting)
     }
 
     fun sanitizeGotifySetting(raw: GotifySetting?, rawJson: JsonObject? = null): GotifySetting {
         val setting = GotifySetting(
-            webServer = safeString(resolveValue(raw?.webServer, rawJson, "webServer")),
-            title = safeString(resolveValue(raw?.title, rawJson, "title")),
-            priority = safeString(resolveValue(raw?.priority, rawJson, "priority")),
+            webServer = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.webServer, rawJson, "webServer")),
+            title = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.title, rawJson, "title")),
+            priority = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.priority, rawJson, "priority")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "webServer" to setting.webServer,
             "priority" to setting.priority,
         )
@@ -616,17 +616,17 @@ object SenderSettingSanitizer {
     fun sanitizeNtfySetting(raw: NtfySetting?, rawJson: JsonObject? = null): NtfySetting {
         val defaults = NtfySetting()
         val setting = NtfySetting(
-            server = safeString(resolveValue(raw?.server, rawJson, "server")),
-            topic = safeString(resolveValue(raw?.topic, rawJson, "topic")),
-            token = safeString(resolveValue(raw?.token, rawJson, "token")),
-            title = safeString(resolveValue(raw?.title, rawJson, "title")),
-            priority = safeString(resolveValue(raw?.priority, rawJson, "priority")).ifBlank { defaults.priority },
-            tags = safeString(resolveValue(raw?.tags, rawJson, "tags")),
-            clientCert = safeString(resolveValue(raw?.clientCert, rawJson, "clientCert")),
-            clientCertPassword = safeString(resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
-            caCert = safeString(resolveValue(raw?.caCert, rawJson, "caCert")),
+            server = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.server, rawJson, "server")),
+            topic = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.topic, rawJson, "topic")),
+            token = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.token, rawJson, "token")),
+            title = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.title, rawJson, "title")),
+            priority = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.priority, rawJson, "priority")).ifBlank { defaults.priority },
+            tags = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.tags, rawJson, "tags")),
+            clientCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCert, rawJson, "clientCert")),
+            clientCertPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
+            caCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.caCert, rawJson, "caCert")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "server" to setting.server,
             "topic" to setting.topic,
             "token" to setting.token,
@@ -646,23 +646,23 @@ object SenderSettingSanitizer {
     ): DingtalkInnerRobotSetting {
         val defaults = DingtalkInnerRobotSetting()
         val setting = DingtalkInnerRobotSetting(
-            agentID = safeString(resolveValue(raw?.agentID, rawJson, "agentID")),
-            appKey = safeString(resolveValue(raw?.appKey, rawJson, "appKey")),
-            appSecret = safeString(resolveValue(raw?.appSecret, rawJson, "appSecret")),
-            userIds = safeString(resolveValue(raw?.userIds, rawJson, "userIds")),
-            msgKey = safeString(resolveValue(raw?.msgKey, rawJson, "msgKey")).ifBlank { defaults.msgKey },
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            proxyType = safeProxyType(resolveValue(raw?.proxyType, rawJson, "proxyType")),
-            proxyHost = safeString(resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
-            proxyPort = safeString(resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
-            proxyAuthenticator = safeBoolean(
-                resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
+            agentID = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.agentID, rawJson, "agentID")),
+            appKey = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appKey, rawJson, "appKey")),
+            appSecret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appSecret, rawJson, "appSecret")),
+            userIds = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.userIds, rawJson, "userIds")),
+            msgKey = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgKey, rawJson, "msgKey")).ifBlank { defaults.msgKey },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            proxyType = SenderSettingFieldRules.safeProxyType(SenderSettingFieldRules.resolveValue(raw?.proxyType, rawJson, "proxyType")),
+            proxyHost = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyHost, rawJson, "proxyHost")),
+            proxyPort = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPort, rawJson, "proxyPort")),
+            proxyAuthenticator = SenderSettingFieldRules.safeBoolean(
+                SenderSettingFieldRules.resolveValue(raw?.proxyAuthenticator, rawJson, "proxyAuthenticator"),
                 defaults.proxyAuthenticator,
             ),
-            proxyUsername = safeString(resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
-            proxyPassword = safeString(resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
+            proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
+            proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "agentID" to setting.agentID,
             "appKey" to setting.appKey,
             "appSecret" to setting.appSecret,
@@ -689,16 +689,16 @@ object SenderSettingSanitizer {
     fun sanitizeFeishuAppSetting(raw: FeishuAppSetting?, rawJson: JsonObject? = null): FeishuAppSetting {
         val defaults = FeishuAppSetting()
         val setting = FeishuAppSetting(
-            appId = safeString(resolveValue(raw?.appId, rawJson, "appId")),
-            appSecret = safeString(resolveValue(raw?.appSecret, rawJson, "appSecret")),
-            receiveId = safeString(resolveValue(raw?.receiveId, rawJson, "receiveId")),
-            msgType = safeString(resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
-            titleTemplate = safeString(resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
-            receiveIdType = safeString(resolveValue(raw?.receiveIdType, rawJson, "receiveIdType"))
+            appId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appId, rawJson, "appId")),
+            appSecret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appSecret, rawJson, "appSecret")),
+            receiveId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.receiveId, rawJson, "receiveId")),
+            msgType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            receiveIdType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.receiveIdType, rawJson, "receiveIdType"))
                 .ifBlank { defaults.receiveIdType },
-            messageCard = safeString(resolveValue(raw?.messageCard, rawJson, "messageCard")),
+            messageCard = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.messageCard, rawJson, "messageCard")),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "appId" to setting.appId,
             "appSecret" to setting.appSecret,
             "receiveId" to setting.receiveId,
@@ -716,32 +716,32 @@ object SenderSettingSanitizer {
 
     fun sanitizeUrlSchemeSetting(raw: UrlSchemeSetting?, rawJson: JsonObject? = null): UrlSchemeSetting {
         return UrlSchemeSetting(
-            urlScheme = safeString(resolveValue(raw?.urlScheme, rawJson, "urlScheme")),
+            urlScheme = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.urlScheme, rawJson, "urlScheme")),
         )
     }
 
     fun sanitizeSocketSetting(raw: SocketSetting?, rawJson: JsonObject? = null): SocketSetting {
         val defaults = SocketSetting()
         val setting = SocketSetting(
-            method = safeString(resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
-            address = safeString(resolveValue(raw?.address, rawJson, "address")),
-            port = safeInt(resolveValue(raw?.port, rawJson, "port"), defaults.port),
-            msgTemplate = safeString(resolveValue(raw?.msgTemplate, rawJson, "msgTemplate")),
-            secret = safeString(resolveValue(raw?.secret, rawJson, "secret")),
-            response = safeString(resolveValue(raw?.response, rawJson, "response")),
-            username = safeString(resolveValue(raw?.username, rawJson, "username")),
-            password = safeString(resolveValue(raw?.password, rawJson, "password")),
-            inCharset = safeString(resolveValue(raw?.inCharset, rawJson, "inCharset")),
-            outCharset = safeString(resolveValue(raw?.outCharset, rawJson, "outCharset")),
-            inMessageTopic = safeString(resolveValue(raw?.inMessageTopic, rawJson, "inMessageTopic")),
-            outMessageTopic = safeString(resolveValue(raw?.outMessageTopic, rawJson, "outMessageTopic")),
-            uriType = safeString(resolveValue(raw?.uriType, rawJson, "uriType")).ifBlank { defaults.uriType },
-            path = safeString(resolveValue(raw?.path, rawJson, "path")),
-            clientId = safeString(resolveValue(raw?.clientId, rawJson, "clientId")),
-            qos = safeInt(resolveValue(raw?.qos, rawJson, "qos"), defaults.qos),
-            retained = safeBoolean(resolveValue(raw?.retained, rawJson, "retained"), defaults.retained),
+            method = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.method, rawJson, "method")).ifBlank { defaults.method },
+            address = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.address, rawJson, "address")),
+            port = SenderSettingFieldRules.safeInt(SenderSettingFieldRules.resolveValue(raw?.port, rawJson, "port"), defaults.port),
+            msgTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgTemplate, rawJson, "msgTemplate")),
+            secret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.secret, rawJson, "secret")),
+            response = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.response, rawJson, "response")),
+            username = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.username, rawJson, "username")),
+            password = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.password, rawJson, "password")),
+            inCharset = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.inCharset, rawJson, "inCharset")),
+            outCharset = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.outCharset, rawJson, "outCharset")),
+            inMessageTopic = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.inMessageTopic, rawJson, "inMessageTopic")),
+            outMessageTopic = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.outMessageTopic, rawJson, "outMessageTopic")),
+            uriType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.uriType, rawJson, "uriType")).ifBlank { defaults.uriType },
+            path = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.path, rawJson, "path")),
+            clientId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientId, rawJson, "clientId")),
+            qos = SenderSettingFieldRules.safeInt(SenderSettingFieldRules.resolveValue(raw?.qos, rawJson, "qos"), defaults.qos),
+            retained = SenderSettingFieldRules.safeBoolean(SenderSettingFieldRules.resolveValue(raw?.retained, rawJson, "retained"), defaults.retained),
         )
-        val repaired = repairFields(
+        val repaired = SenderSettingRepair.repairFields(
             "method" to setting.method,
             "address" to setting.address,
             "port" to setting.port,
@@ -759,469 +759,21 @@ object SenderSettingSanitizer {
         )
     }
 
-    fun safeString(any: Any?): String {
-        return when (any) {
-            null -> ""
-            is String -> any
-            is Map<*, *>, is Iterable<*>, is Array<*> -> ""
-            else -> any.toString()
-        }
-    }
-
-    fun safeMapStringString(any: Any?): Map<String, String> {
-        if (any !is Map<*, *>) return emptyMap()
-        val result = LinkedHashMap<String, String>()
-        any.forEach { (key, value) ->
-            val safeKey = safeString(key).trim()
-            if (safeKey.isEmpty()) return@forEach
-            result[safeKey] = safeString(value)
-        }
-        return result
-    }
-
-    fun safeEmailRecipients(any: Any?): MutableMap<String, Pair<String, String>> {
-        if (any !is Map<*, *>) return mutableMapOf()
-        val result = LinkedHashMap<String, Pair<String, String>>()
-        any.forEach { (key, value) ->
-            val email = safeString(key).trim()
-            if (email.isEmpty()) return@forEach
-            result[email] = safePairStringString(value)
-        }
-        return result.toMutableMap()
-    }
-
-    fun safeProxyType(any: Any?): ProxyType {
-        return when (any) {
-            is ProxyType -> any
-            is String -> {
-                runCatching { ProxyType.valueOf(any.trim().uppercase()) }
-                    .getOrDefault(ProxyType.DIRECT)
-            }
-            else -> ProxyType.DIRECT
-        }
-    }
-
-    private fun safePairStringString(any: Any?): Pair<String, String> {
-        return when (any) {
-            is Pair<*, *> -> safeString(any.first) to safeString(any.second)
-            is List<*> -> safeString(any.getOrNull(0)) to safeString(any.getOrNull(1))
-            is Array<*> -> safeString(any.getOrNull(0)) to safeString(any.getOrNull(1))
-            is Map<*, *> -> safeString(any["first"]) to safeString(any["second"])
-            is String -> any to ""
-            else -> "" to ""
-        }
-    }
-
-    private fun safeBoolean(any: Any?, defaultValue: Boolean): Boolean {
-        return when (any) {
-            null -> defaultValue
-            is Boolean -> any
-            is Number -> any.toInt() != 0
-            is String -> when (any.trim().lowercase()) {
-                "1", "true", "yes", "y", "on" -> true
-                "0", "false", "no", "n", "off" -> false
-                else -> defaultValue
-            }
-            else -> defaultValue
-        }
-    }
-
-    private fun safeInt(any: Any?, defaultValue: Int): Int {
-        return when (any) {
-            null -> defaultValue
-            is Number -> any.toInt()
-            is Boolean -> if (any) 1 else 0
-            is String -> any.trim().toIntOrNull() ?: defaultValue
-            else -> defaultValue
-        }
-    }
-
     private fun canonicalizeLegacyKeys(type: Int, rawJson: JsonObject?): JsonObject? {
         if (rawJson == null) return null
         val specs = SenderSettingSchemas.fieldsFor(type)
         if (specs.isEmpty()) return rawJson
         return buildJsonObject {
             specs.forEach { spec ->
-                firstFieldElement(rawJson, spec.name, *spec.aliases.toTypedArray())?.let { element ->
+                SenderSettingFieldRules.firstFieldElement(rawJson, spec.name, *spec.aliases.toTypedArray())?.let { element ->
                     put(spec.name, element)
                 }
             }
         }
     }
 
-    private fun repairTelegramSetting(setting: TelegramSetting): TelegramSetting {
-        val defaults = TelegramSetting()
-        var method = setting.method
-        var apiToken = setting.apiToken
-        var chatId = setting.chatId
-        var messageThreadId = setting.messageThreadId
-        var movedToken = false
-
-        if (!isHttpMethod(method) && isHttpMethod(apiToken)) {
-            method = apiToken
-            apiToken = ""
-        }
-        if (!isTelegramBotToken(apiToken) && isTelegramBotToken(chatId)) {
-            apiToken = chatId
-            chatId = ""
-            movedToken = true
-        }
-        if (movedToken && !isTelegramChatId(chatId) && isTelegramChatId(messageThreadId)) {
-            chatId = messageThreadId
-            messageThreadId = ""
-        }
-
-        val repaired = repairFields(
-            "apiBase" to setting.apiBase,
-            "method" to method,
-            "apiToken" to apiToken,
-            "chatId" to chatId,
-            "messageThreadId" to messageThreadId,
-            "proxyType" to setting.proxyType,
-            "proxyHost" to setting.proxyHost,
-            "proxyPort" to setting.proxyPort,
-            "proxyAuthenticator" to setting.proxyAuthenticator,
-            "parseMode" to setting.parseMode,
-        )
-        return setting.copy(
-            apiBase = repaired.string("apiBase").ifBlank { defaults.apiBase },
-            method = repaired.enumString("method", defaults.method),
-            apiToken = repaired.string("apiToken"),
-            chatId = repaired.string("chatId"),
-            messageThreadId = repaired.string("messageThreadId"),
-            proxyType = repaired.proxy("proxyType"),
-            proxyHost = repaired.string("proxyHost"),
-            proxyPort = repaired.string("proxyPort"),
-            proxyAuthenticator = repaired.boolean("proxyAuthenticator", defaults.proxyAuthenticator),
-            parseMode = repaired.enumString("parseMode", defaults.parseMode),
-        )
-    }
-
-    private fun repairFeishuSetting(setting: FeishuSetting): FeishuSetting {
-        val defaults = FeishuSetting()
-        var webhook = setting.webhook
-        var secret = setting.secret
-        var msgType = setting.msgType
-
-        if (!isUrlLike(webhook) && isUrlLike(secret)) {
-            webhook = secret
-            secret = ""
-            if (isLikelySecret(msgType)) {
-                secret = msgType
-            }
-            msgType = defaults.msgType
-        }
-
-        val repaired = repairFields(
-            "webhook" to webhook,
-            "secret" to secret,
-            "msgType" to msgType,
-        )
-        return setting.copy(
-            webhook = repaired.string("webhook"),
-            secret = repaired.string("secret"),
-            msgType = repaired.enumString("msgType", defaults.msgType),
-        )
-    }
-
-    private fun repairWebhookSetting(setting: WebhookSetting): WebhookSetting {
-        val defaults = WebhookSetting()
-        var method = setting.method
-        var webServer = setting.webServer
-        var secret = setting.secret
-        var response = setting.response
-
-        if (!isHttpMethod(method) && isHttpMethod(webServer)) {
-            method = webServer
-            webServer = ""
-        }
-        if (!isUrlLike(webServer) && isUrlLike(secret)) {
-            webServer = secret
-            secret = ""
-            if (isLikelySecret(response)) {
-                secret = response
-                response = ""
-            }
-        }
-
-        val repaired = repairFields(
-            "method" to method,
-            "webServer" to webServer,
-            "secret" to secret,
-            "response" to response,
-            "proxyType" to setting.proxyType,
-            "proxyHost" to setting.proxyHost,
-            "proxyPort" to setting.proxyPort,
-            "proxyAuthenticator" to setting.proxyAuthenticator,
-        )
-        return setting.copy(
-            method = repaired.enumString("method", defaults.method),
-            webServer = repaired.string("webServer"),
-            secret = repaired.string("secret"),
-            response = repaired.string("response"),
-            proxyType = repaired.proxy("proxyType"),
-            proxyHost = repaired.string("proxyHost"),
-            proxyPort = repaired.string("proxyPort"),
-            proxyAuthenticator = repaired.boolean("proxyAuthenticator", defaults.proxyAuthenticator),
-        )
-    }
-
-    private fun repairFields(vararg values: Pair<String, Any?>): RepairedFields {
-        val names = values.map { it.first }
-        val repaired = LinkedHashMap<String, Any?>()
-        values.forEach { (name, value) -> repaired[name] = value }
-
-        names.forEachIndexed { targetIndex, targetName ->
-            val targetValue = repaired[targetName]
-            if (!needsRepair(targetName, targetValue)) return@forEachIndexed
-            for (sourceIndex in targetIndex + 1 until names.size) {
-                val sourceName = names[sourceIndex]
-                val sourceValue = repaired[sourceName]
-                if (isBlankValue(sourceValue)) continue
-                if (matchesField(targetName, sourceValue) && !matchesField(sourceName, sourceValue)) {
-                    repaired[targetName] = sourceValue
-                    repaired[sourceName] = blankReplacement(sourceValue)
-                    break
-                }
-            }
-        }
-        return RepairedFields(repaired)
-    }
-
-    private fun needsRepair(fieldName: String, value: Any?): Boolean {
-        return hasStrongValidator(fieldName) && !matchesField(fieldName, value)
-    }
-
-    private fun hasStrongValidator(fieldName: String): Boolean {
-        return when (fieldName) {
-            "method", "msgtype", "msgType", "msgKey", "type", "contentType", "recvType", "messageType", "parseMode", "proxyType", "receiveIdType",
-            "encryptionProtocol", "transformation", "level", "uriType", "priority",
-            "server", "webServer", "webhook", "webHook", "customizeAPI", "apiBase", "callbackUrl", "url", "website", "homeserver",
-            "authEmail", "fromEmail", "toEmail", "host", "port", "proxyPort", "simSlot", "qos",
-            "ssl", "startTls", "atAll", "proxyAuthenticator", "retained", "onlyNoNetwork",
-            "apiToken", "chatId", "messageThreadId", "token", "secret", "sendKey", "accessToken", "roomId",
-            "appSecret", "appKey", "appId", "corpID", "agentID", "receiveId" -> true
-            else -> false
-        }
-    }
-
-    private fun matchesField(fieldName: String, value: Any?): Boolean {
-        return when (fieldName) {
-            "method" -> isHttpMethod(value) || isSocketMethod(value)
-            "msgtype", "msgType", "msgKey" -> isMessageType(value)
-            "type" -> isPushdeerType(value)
-            "contentType" -> safeString(value).trim() in setOf("text", "markdown")
-            "recvType" -> normalized(value) in setOf("user", "group")
-            "messageType" -> safeString(value).trim() in setOf("text", "markdown")
-            "parseMode" -> normalized(value) in setOf("html", "markdownv2")
-            "proxyType" -> safeString(value).trim().uppercase() in setOf("DIRECT", "HTTP", "SOCKS") ||
-                value is ProxyType
-            "receiveIdType" -> normalized(value) in setOf("user_id", "open_id", "union_id", "email", "chat_id")
-            "encryptionProtocol" -> safeString(value) in setOf("Plain", "S/MIME", "OpenPGP")
-            "transformation" -> safeString(value) in setOf("none", "AES/GCM/NoPadding", "AES/CBC/PKCS5Padding")
-            "level" -> normalized(value) in setOf("active", "time-sensitive", "timesensitive", "passive", "critical")
-            "uriType" -> normalized(value) in setOf("tcp", "ssl", "ws", "wss")
-            "priority" -> safeString(value).trim().toIntOrNull() in 1..5
-            "server", "webServer", "webhook", "webHook", "customizeAPI", "apiBase", "callbackUrl", "url", "homeserver" -> isUrlLike(value)
-            "website" -> isUrlLike(value) || isHostLike(value)
-            "authEmail", "fromEmail", "toEmail" -> isEmailLike(value)
-            "host" -> isHostLike(value)
-            "port", "proxyPort" -> isPortLike(value)
-            "simSlot", "qos" -> safeString(value).trim().toIntOrNull() != null || value is Number
-            "ssl", "startTls", "atAll", "proxyAuthenticator", "retained", "onlyNoNetwork" -> isBooleanLike(value)
-            "apiToken" -> isTelegramBotToken(value)
-            "chatId" -> isTelegramChatId(value)
-            "messageThreadId" -> isTelegramThreadId(value)
-            "roomId" -> isMatrixRoomId(value)
-            "token", "sendKey", "appSecret", "appKey", "appId", "receiveId", "accessToken" -> isLikelyToken(value)
-            "secret" -> isLikelySecret(value)
-            "corpID" -> safeString(value).trim().startsWith("ww", ignoreCase = true)
-            "agentID" -> safeString(value).trim().toLongOrNull() != null
-            else -> false
-        }
-    }
-
-    private fun blankReplacement(value: Any?): Any? {
-        return when (value) {
-            is Boolean -> false
-            is Number -> 0
-            is ProxyType -> ProxyType.DIRECT
-            else -> ""
-        }
-    }
-
-    private fun isBlankValue(value: Any?): Boolean {
-        return when (value) {
-            null -> true
-            is String -> value.isBlank()
-            is Map<*, *> -> value.isEmpty()
-            is Iterable<*> -> !value.iterator().hasNext()
-            is Array<*> -> value.isEmpty()
-            else -> false
-        }
-    }
-
-    private fun isHttpMethod(value: Any?): Boolean {
-        return safeString(value).trim().uppercase() in setOf("GET", "POST", "PUT", "PATCH")
-    }
-
-    private fun isSocketMethod(value: Any?): Boolean {
-        return safeString(value).trim().uppercase() in setOf("TCP", "UDP", "MQTT")
-    }
-
-    private fun isMessageType(value: Any?): Boolean {
-        return safeString(value).trim() in setOf("text", "markdown", "interactive", "sampleText", "sampleMarkdown")
-    }
-
-    private fun isPushdeerType(value: Any?): Boolean {
-        return safeString(value).trim() in setOf("text", "markdown")
-    }
-
-    private fun isMatrixRoomId(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        if (text.length < 3 || text.any { it.isWhitespace() }) return false
-        return text.startsWith("!") || text.startsWith("#")
-    }
-
-    private fun isUrlLike(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        return text.startsWith("https://", ignoreCase = true) ||
-            text.startsWith("http://", ignoreCase = true) ||
-            text.startsWith("bark://", ignoreCase = true)
-    }
-
-    private fun isHostLike(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        if (text.isBlank() || text.any { it.isWhitespace() }) return false
-        if (isUrlLike(text)) return true
-        return '.' in text && !text.startsWith(".") && !text.endsWith(".")
-    }
-
-    private fun isEmailLike(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        val atIndex = text.indexOf('@')
-        return atIndex > 0 && atIndex < text.lastIndex && '.' in text.substring(atIndex + 1)
-    }
-
-    private fun isPortLike(value: Any?): Boolean {
-        val port = safeString(value).trim().toIntOrNull() ?: return value is Number
-        return port in 1..65535
-    }
-
-    private fun isBooleanLike(value: Any?): Boolean {
-        return when (value) {
-            is Boolean -> true
-            is Number -> value.toInt() == 0 || value.toInt() == 1
-            is String -> normalized(value) in setOf("1", "0", "true", "false", "yes", "no", "y", "n", "on", "off")
-            else -> false
-        }
-    }
-
-    private fun isTelegramBotToken(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        val split = text.split(':', limit = 2)
-        if (split.size != 2) return false
-        return split[0].all { it.isDigit() } &&
-            split[0].length >= TELEGRAM_BOT_ID_MIN_LENGTH &&
-            split[1].length >= TELEGRAM_BOT_SECRET_MIN_LENGTH
-    }
-
-    private fun isTelegramChatId(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        return text.startsWith("@") && text.length > 1 ||
-            text.toLongOrNull() != null
-    }
-
-    private fun isTelegramThreadId(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        return text.isBlank() || text.toLongOrNull() != null
-    }
-
-    private fun isLikelyToken(value: Any?): Boolean {
-        val text = safeString(value).trim()
-        if (text.length < 6 || text.any { it.isWhitespace() }) return false
-        return !isUrlLike(text) &&
-            !isHttpMethod(text) &&
-            !isSocketMethod(text) &&
-            !isMessageType(text) &&
-            !text.startsWith("{") &&
-            !text.startsWith("[")
-    }
-
-    private fun isLikelySecret(value: Any?): Boolean {
-        return isLikelyToken(value) && !isTelegramChatId(value)
-    }
-
-    private fun normalized(value: Any?): String = safeString(value).trim().lowercase()
-
-    private class RepairedFields(private val values: Map<String, Any?>) {
-        fun string(name: String): String = safeString(values[name])
-
-        fun enumString(name: String, defaultValue: String): String {
-            val value = values[name]
-            return if (matchesField(name, value)) safeString(value).ifBlank { defaultValue } else defaultValue
-        }
-
-        fun boolean(name: String, defaultValue: Boolean): Boolean = safeBoolean(values[name], defaultValue)
-
-        fun int(name: String, defaultValue: Int): Int = safeInt(values[name], defaultValue)
-
-        fun proxy(name: String): ProxyType = safeProxyType(values[name])
-    }
-
-    private fun <T> parseSetting(json: String, serializer: KSerializer<T>): T? {
-        return SenderSettingJson.decodeOrNull(serializer, json)
-    }
-
-    private fun parseSettingJson(json: String): JsonObject? {
+    internal fun parseSettingJson(json: String): JsonObject? {
         return SenderSettingJson.parseObject(json)
     }
 
-    private fun resolveValue(primary: Any?, rawJson: JsonObject?, vararg names: String): Any? {
-        return primary ?: fieldValue(rawJson, *names)
-    }
-
-    private fun resolveMatrixAccessToken(raw: MatrixSetting?, rawJson: JsonObject?): String {
-        val accessToken = raw?.legacyAccessToken()
-        if (accessToken != null) return accessToken
-        return safeString(fieldValue(rawJson, "accessToken"))
-    }
-
-    private fun fieldValue(rawJson: JsonObject?, vararg names: String): Any? {
-        val element = firstFieldElement(rawJson, *names) ?: return null
-        return jsonElementToAny(element)
-    }
-
-    private fun firstFieldElement(rawJson: JsonObject?, vararg names: String): JsonElement? {
-        if (rawJson == null) return null
-        names.forEach { name ->
-            val element = rawJson[name] ?: return@forEach
-            if (element is JsonNull) return@forEach
-            return element
-        }
-        return null
-    }
-
-    private fun jsonElementToAny(element: JsonElement): Any? {
-        return when (element) {
-            JsonNull -> null
-            is JsonPrimitive -> when {
-                element.isString -> element.content
-                element.booleanOrNull != null -> element.booleanOrNull
-                element.intOrNull != null -> element.intOrNull
-                element.longOrNull != null -> element.longOrNull
-                element.doubleOrNull != null -> element.doubleOrNull
-                else -> element.content
-            }
-            is JsonArray -> element.map { child -> jsonElementToAny(child) }
-            is JsonObject -> buildMap {
-                element.forEach { (key, value) ->
-                    put(key, jsonElementToAny(value))
-                }
-            }
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun MatrixSetting.legacyAccessToken(): String = accessToken
 }
