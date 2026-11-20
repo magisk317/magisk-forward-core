@@ -2,6 +2,7 @@ package io.github.magisk317.forward.db
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
@@ -60,7 +61,10 @@ data class ForwardFilterRuleEntity(
 )
 
 /** Scheduled forward task. */
-@Entity(tableName = "forward_scheduled_task")
+@Entity(
+    tableName = "forward_scheduled_task",
+    indices = [Index(value = ["sync_id"], unique = true)],
+)
 data class ForwardScheduledTaskEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") var id: Long = 0,
     @ColumnInfo(name = "name", defaultValue = "") var name: String = "",
@@ -73,6 +77,11 @@ data class ForwardScheduledTaskEntity(
     @ColumnInfo(name = "last_run_time", defaultValue = "0") var lastRunTime: Long = 0,
     @ColumnInfo(name = "next_run_time", defaultValue = "0") var nextRunTime: Long = 0,
     @ColumnInfo(name = "created_at", defaultValue = "0") var createdAt: Long = 0,
+    @ColumnInfo(name = "sync_id", defaultValue = "''") var syncId: String = "",
+    @ColumnInfo(name = "conflict_id") var conflictId: String? = null,
+    @ColumnInfo(name = "conflict_side", defaultValue = "''") var conflictSide: String = "",
+    @ColumnInfo(name = "conflict_previous_status") var conflictPreviousStatus: Int? = null,
+    @ColumnInfo(name = "sync_deleted", defaultValue = "0") var syncDeleted: Boolean = false,
 )
 
 /** Per-package forwarding preference, imported 1:1 from the legacy `AppInfo` table. */

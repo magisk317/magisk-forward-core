@@ -12,6 +12,7 @@ interface ScheduledTaskRepository {
     suspend fun insertTask(task: ScheduledTask): Long
     suspend fun updateTask(task: ScheduledTask)
     suspend fun deleteTask(task: ScheduledTask)
+    suspend fun resolveSyncConflict(conflictId: String, resolvedTasks: List<ScheduledTask>)
     suspend fun scheduleTask(taskId: Long)
     suspend fun cancelTask(taskId: Long)
     suspend fun scheduleAllActiveTasks()

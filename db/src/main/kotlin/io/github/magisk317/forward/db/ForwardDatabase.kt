@@ -5,15 +5,15 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import java.util.UUID
 
 /**
  * The forward-domain database. Owns everything the forwarding pipeline
  * records: events, sender dispatch logs, and the sender/route/filter/scheduled-task
  * configuration the UI edits.
  *
- * Version 3 repairs the configuration tables' primary keys; see
- * [ForwardSchemaMigrations.MIGRATION_2_3] for why that was a data-loss bug rather
- * than a cosmetic schema drift.
+ * Version 3 repairs the configuration tables' primary keys; version 4 adds
+ * stable task identities and conflict metadata for device-targeted sync.
  */
 @TypeConverters(ForwardDateConverter::class)
 @Database(
@@ -28,7 +28,7 @@ import androidx.room.TypeConverters
         ForwardRuleEntity::class,
         ForwardMetaEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class ForwardDatabase : RoomDatabase() {
@@ -92,9 +92,40 @@ abstract class ForwardDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE forward_scheduled_task ADD COLUMN sync_id TEXT NOT NULL DEFAULT ''",
+                )
+                db.execSQL("ALTER TABLE forward_scheduled_task ADD COLUMN conflict_id TEXT")
+                db.execSQL(
+                    "ALTER TABLE forward_scheduled_task ADD COLUMN conflict_side TEXT NOT NULL DEFAULT ''",
+                )
+                db.execSQL("ALTER TABLE forward_scheduled_task ADD COLUMN conflict_previous_status INTEGER")
+                db.execSQL(
+                    "ALTER TABLE forward_scheduled_task ADD COLUMN sync_deleted INTEGER NOT NULL DEFAULT 0",
+                )
+
+                val existingIds = mutableListOf<Pair<Long, String>>()
+                db.query("SELECT id, sync_id FROM forward_scheduled_task").use { cursor ->
+                    while (cursor.moveToNext()) existingIds.add(cursor.getLong(0) to cursor.getString(1))
+                }
+                missingScheduledTaskSyncIds(existingIds) { UUID.randomUUID().toString() }.forEach { (taskId, syncId) ->
+                    db.execSQL(
+                        "UPDATE forward_scheduled_task SET sync_id = ? WHERE id = ?",
+                        arrayOf<Any>(syncId, taskId),
+                    )
+                }
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_forward_scheduled_task_sync_id " +
+                        "ON forward_scheduled_task(sync_id)",
+                )
+            }
+        }
+
         fun build(context: Context, name: String = NAME): ForwardDatabase =
             Room.databaseBuilder(context.applicationContext, ForwardDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, ForwardSchemaMigrations.MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, ForwardSchemaMigrations.MIGRATION_2_3, MIGRATION_3_4)
                 .build()
 
         fun buildInMemory(context: Context): ForwardDatabase =
@@ -103,3 +134,8 @@ abstract class ForwardDatabase : RoomDatabase() {
                 .build()
     }
 }
+
+internal fun missingScheduledTaskSyncIds(
+    existingIds: List<Pair<Long, String>>,
+    createId: () -> String,
+): List<Pair<Long, String>> = existingIds.filter { it.second.isBlank() }.map { (id, _) -> id to createId() }

@@ -13,6 +13,11 @@ data class ScheduledTask(
     val lastRunTime: Long = 0,
     val nextRunTime: Long = 0,
     val createdAt: Long = Clock.System.now().toEpochMilliseconds(),
+    val syncId: String = "",
+    val conflictId: String? = null,
+    val conflictSide: String = "",
+    val conflictPreviousStatus: Int? = null,
+    val syncDeleted: Boolean = false,
 ) {
     companion object {
         const val TASK_TYPE_SMS = "sms"

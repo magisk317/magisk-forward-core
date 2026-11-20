@@ -33,6 +33,38 @@ class ForwardSchemaMigrationsTest {
     }
 
     @Test
+    fun scheduledTasksHaveStableSyncIdsInNextSchema() {
+        val schemaFile = workspaceFile(
+            "db/schemas/io.github.magisk317.forward.db.ForwardDatabase/4.json",
+        )
+        assertTrue(schemaFile.isFile, "ForwardDatabase v4 schema with stable task IDs is missing")
+
+        val root = Json.parseToJsonElement(schemaFile.readText()).jsonObject
+        val task = root.getValue("database").jsonObject.getValue("entities").jsonArray
+            .map { it.jsonObject }
+            .single { it.getValue("tableName").jsonPrimitive.content == "forward_scheduled_task" }
+        val createSql = task.getValue("createSql").jsonPrimitive.content
+        assertTrue(createSql.contains("`sync_id` TEXT NOT NULL"), createSql)
+        assertTrue(createSql.contains("`conflict_id` TEXT"), createSql)
+        assertTrue(createSql.contains("`conflict_side` TEXT NOT NULL"), createSql)
+        assertTrue(createSql.contains("`conflict_previous_status` INTEGER"), createSql)
+        assertTrue(createSql.contains("`sync_deleted` INTEGER NOT NULL"), createSql)
+        val syncIndex = task.getValue("indices").jsonArray.map { it.jsonObject }
+            .single { it.getValue("name").jsonPrimitive.content == "index_forward_scheduled_task_sync_id" }
+        assertEquals("true", syncIndex.getValue("unique").jsonPrimitive.content)
+    }
+
+    @Test
+    fun migrationGeneratesIdsOnlyForLegacyRowsWithoutOne() {
+        val generated = missingScheduledTaskSyncIds(
+            existingIds = listOf(1L to "", 2L to "already-stable"),
+            createId = { "new-stable-id" },
+        )
+
+        assertEquals(listOf(1L to "new-stable-id"), generated)
+    }
+
+    @Test
     fun noTableDeclaresAPlainIdPrimaryKey() {
         val plainId = exportedSchema(3).filter { (_, createSql) ->
             PLAIN_ID_PRIMARY_KEY.containsMatchIn(createSql)

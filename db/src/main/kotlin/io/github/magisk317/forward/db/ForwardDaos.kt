@@ -306,7 +306,7 @@ interface ForwardScheduledTaskDao {
     @Query("SELECT * FROM forward_scheduled_task")
     suspend fun all(): List<ForwardScheduledTaskEntity>
 
-    @Query("SELECT * FROM forward_scheduled_task WHERE status = 1")
+    @Query("SELECT * FROM forward_scheduled_task WHERE status = 1 AND conflict_id IS NULL AND sync_deleted = 0")
     suspend fun active(): List<ForwardScheduledTaskEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -327,18 +327,27 @@ interface ForwardScheduledTaskDao {
     @Query("SELECT * FROM forward_scheduled_task")
     suspend fun getAll(): List<ForwardScheduledTaskEntity>
 
-    @Query("SELECT * FROM forward_scheduled_task WHERE status = 1")
+    @Query("SELECT * FROM forward_scheduled_task WHERE status = 1 AND conflict_id IS NULL AND sync_deleted = 0")
     fun getActiveTasksFlow(): Flow<List<ForwardScheduledTaskEntity>>
 
-    @Query("SELECT * FROM forward_scheduled_task WHERE status = 1")
+    @Query("SELECT * FROM forward_scheduled_task WHERE status = 1 AND conflict_id IS NULL AND sync_deleted = 0")
     suspend fun getActiveTasks(): List<ForwardScheduledTaskEntity>
 
     @Query("SELECT * FROM forward_scheduled_task WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): ForwardScheduledTaskEntity?
 
+    @Query("SELECT * FROM forward_scheduled_task WHERE conflict_id = :conflictId")
+    suspend fun getByConflictId(conflictId: String): List<ForwardScheduledTaskEntity>
+
+    @Query("DELETE FROM forward_scheduled_task WHERE conflict_id = :conflictId")
+    suspend fun deleteByConflictId(conflictId: String)
+
+    @Query("SELECT * FROM forward_scheduled_task WHERE id = :id AND status = 1 AND conflict_id IS NULL AND sync_deleted = 0 LIMIT 1")
+    suspend fun getRunnableById(id: Long): ForwardScheduledTaskEntity?
+
     @Query(
         "UPDATE forward_scheduled_task SET next_run_time = 0 " +
-            "WHERE id = :id AND status = 1 " +
+            "WHERE id = :id AND status = 1 AND conflict_id IS NULL AND sync_deleted = 0 " +
             "AND next_run_time > 0 AND next_run_time <= :dueBefore " +
             "AND last_run_time <= :dedupeBefore",
     )
@@ -355,4 +364,8 @@ interface ForwardScheduledTaskDao {
 
     @Query("DELETE FROM forward_scheduled_task WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM forward_scheduled_task")
+    suspend fun deleteAll()
+
 }
