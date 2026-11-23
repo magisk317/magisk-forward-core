@@ -12,6 +12,7 @@ import io.github.magisk317.forward.sender.config.MatrixSetting
 import io.github.magisk317.forward.sender.config.NtfySetting
 import io.github.magisk317.forward.sender.config.PushdeerSetting
 import io.github.magisk317.forward.sender.config.PushplusSetting
+import io.github.magisk317.forward.sender.config.QqBotSetting
 import io.github.magisk317.forward.sender.config.ServerchanSetting
 import io.github.magisk317.forward.sender.config.SmsSetting
 import io.github.magisk317.forward.sender.config.SocketSetting
@@ -184,6 +185,15 @@ object SenderValidator {
                             (setting.username.isBlank() || setting.password.isBlank()) ->
                             invalid("Matrix 必须提供 Access Token 或账号密码")
                         setting.roomId.isBlank() -> invalid("Matrix Room ID 不能为空")
+                        else -> ok()
+                    }
+                }
+                SenderType.QQ_BOT -> {
+                    val setting = SenderSettingJson.decode(QqBotSetting.serializer(), safeSender.jsonSetting)
+                    when {
+                        setting.appId.isBlank() || setting.appSecret.isBlank() ->
+                            invalid("QQ机器人 appId/appSecret 不能为空")
+                        setting.targetId.isBlank() -> invalid("QQ机器人 目标 ID 不能为空")
                         else -> ok()
                     }
                 }

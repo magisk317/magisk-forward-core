@@ -11,6 +11,7 @@ import io.github.magisk317.forward.sender.config.MatrixSetting
 import io.github.magisk317.forward.sender.config.NtfySetting
 import io.github.magisk317.forward.sender.config.PushdeerSetting
 import io.github.magisk317.forward.sender.config.PushplusSetting
+import io.github.magisk317.forward.sender.config.QqBotSetting
 import io.github.magisk317.forward.sender.config.ServerchanSetting
 import io.github.magisk317.forward.sender.config.SmsSetting
 import io.github.magisk317.forward.sender.config.SocketSetting
@@ -163,6 +164,12 @@ object SenderSettingSanitizer {
                 canonicalJson,
                 MatrixSetting.serializer(),
                 ::sanitizeMatrixSetting,
+            )
+            SenderType.QQ_BOT -> sanitizeSettingJson(
+                parseJson,
+                canonicalJson,
+                QqBotSetting.serializer(),
+                ::sanitizeQqBotSetting,
             )
 
             else -> if (json.isBlank()) "" else json
@@ -477,6 +484,32 @@ object SenderSettingSanitizer {
             recvId = repaired.string("recvId"),
             recvType = repaired.enumString("recvType", defaults.recvType),
             contentType = repaired.enumString("contentType", defaults.contentType),
+        )
+    }
+
+    fun sanitizeQqBotSetting(raw: QqBotSetting?, rawJson: JsonObject? = null): QqBotSetting {
+        val defaults = QqBotSetting()
+        val setting = QqBotSetting(
+            appId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appId, rawJson, "appId")),
+            appSecret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appSecret, rawJson, "appSecret")),
+            targetType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.targetType, rawJson, "targetType")).ifBlank { defaults.targetType },
+            targetId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.targetId, rawJson, "targetId")),
+            msgType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+        )
+        val repaired = SenderSettingRepair.repairFields(
+            "appId" to setting.appId,
+            "appSecret" to setting.appSecret,
+            "targetType" to setting.targetType,
+            "targetId" to setting.targetId,
+            "msgType" to setting.msgType,
+        )
+        return setting.copy(
+            appId = repaired.string("appId"),
+            appSecret = repaired.string("appSecret"),
+            targetType = repaired.string("targetType").ifBlank { defaults.targetType },
+            targetId = repaired.string("targetId"),
+            msgType = repaired.enumString("msgType", defaults.msgType),
         )
     }
 

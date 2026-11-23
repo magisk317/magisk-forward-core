@@ -17,6 +17,7 @@ import io.github.magisk317.forward.sender.config.MatrixSetting
 import io.github.magisk317.forward.sender.config.NtfySetting
 import io.github.magisk317.forward.sender.config.PushdeerSetting
 import io.github.magisk317.forward.sender.config.PushplusSetting
+import io.github.magisk317.forward.sender.config.QqBotSetting
 import io.github.magisk317.forward.sender.config.ServerchanSetting
 import io.github.magisk317.forward.sender.config.SmsSetting
 import io.github.magisk317.forward.sender.config.SocketSetting
@@ -200,6 +201,10 @@ class DefaultSenderDispatcher(private val context: Context) : SenderDispatcher {
                 SenderType.MATRIX -> MatrixE2eeUtils.sendMsg(
                     context,
                     SenderSettingJson.decode(MatrixSetting.serializer(), safeSender.jsonSetting),
+                    msgInfo,
+                )
+                SenderType.QQ_BOT -> QqBotUtils.sendMsg(
+                    SenderSettingJson.decode(QqBotSetting.serializer(), safeSender.jsonSetting),
                     msgInfo,
                 )
                 else -> {

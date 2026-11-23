@@ -18,6 +18,7 @@ import io.github.magisk317.forward.sender.config.MatrixSetting
 import io.github.magisk317.forward.sender.config.NtfySetting
 import io.github.magisk317.forward.sender.config.PushdeerSetting
 import io.github.magisk317.forward.sender.config.PushplusSetting
+import io.github.magisk317.forward.sender.config.QqBotSetting
 import io.github.magisk317.forward.sender.config.ServerchanSetting
 import io.github.magisk317.forward.sender.config.SmsSetting
 import io.github.magisk317.forward.sender.config.SocketSetting
@@ -72,6 +73,7 @@ class SenderSettingSanitizerTest {
             SenderType.PUSHDEER to """{"pushkey":null}""",
             SenderType.YUNHU to """{"token":null,"recvId":null,"recvType":null,"contentType":null}""",
             SenderType.MATRIX to """{"homeserver":null,"username":null,"password":null,"accessToken":null,"roomId":null,"messageType":null,"proxyType":null}""",
+            SenderType.QQ_BOT to """{"appId":null,"appSecret":null,"targetType":null,"targetId":null,"msgType":null}""",
         )
 
         dirtyCases.forEach { (type, dirtyJson) ->
@@ -104,6 +106,29 @@ class SenderSettingSanitizerTest {
         val setting = SenderSettingJson.decode<YunhuSetting>(sanitized.jsonSetting)
         assertEquals("group", setting.recvType)
         assertEquals("markdown", setting.contentType)
+    }
+
+    @Test
+    fun sanitizeSenderLenient_qqBotInvalidMsgType_clampedToDefault() {
+        val sender = newSender(
+            SenderType.QQ_BOT,
+            """{"appId":"102075492","appSecret":"secret","targetId":"OPENID","msgType":"html"}""",
+        )
+        val sanitized = SenderSettingSanitizer.sanitizeSenderLenient(sender)
+        val setting = SenderSettingJson.decode<QqBotSetting>(sanitized.jsonSetting)
+        assertEquals("text", setting.msgType)
+    }
+
+    @Test
+    fun sanitizeSenderLenient_qqBotValidEnums_preserved() {
+        val sender = newSender(
+            SenderType.QQ_BOT,
+            """{"appId":"102075492","appSecret":"secret","targetId":"OPENID","targetType":"user","msgType":"markdown"}""",
+        )
+        val sanitized = SenderSettingSanitizer.sanitizeSenderLenient(sender)
+        val setting = SenderSettingJson.decode<QqBotSetting>(sanitized.jsonSetting)
+        assertEquals("user", setting.targetType)
+        assertEquals("markdown", setting.msgType)
     }
 
     @Test

@@ -297,6 +297,15 @@ object SenderSettingSchemas {
             field("proxyUsername", aliases = arrayOf("x")),
             field("proxyPassword", SenderSettingFieldType.SECRET, "y"),
         ),
+        schema(
+            SenderType.QQ_BOT,
+            field("appId", requiredForEnable = true, aliases = arrayOf("o")),
+            field("appSecret", SenderSettingFieldType.SECRET, requiredForEnable = true, aliases = arrayOf("p")),
+            field("targetType", aliases = arrayOf("q"), defaultValue = "group", options = arrayOf("group", "user")),
+            field("targetId", requiredForEnable = true, aliases = arrayOf("r")),
+            field("msgType", aliases = arrayOf("s"), defaultValue = "text", options = arrayOf("text", "markdown")),
+            field("titleTemplate", aliases = arrayOf("t")),
+        ),
     )
 
     val byType: Map<Int, SenderSettingSchema> = all.associateBy { it.senderType }

@@ -33,6 +33,7 @@ class SenderValidatorNullSafetyTest {
             SenderType.PUSHDEER to """{"pushkey":null}""",
             SenderType.YUNHU to """{"token":null,"recvId":null}""",
             SenderType.MATRIX to """{"homeserver":null,"username":null,"password":null,"accessToken":null,"roomId":null,"messageType":null,"proxyType":null}""",
+            SenderType.QQ_BOT to """{"appId":null,"appSecret":null,"targetType":null,"targetId":null,"msgType":null}""",
         )
 
         dirtyCases.forEach { (type, dirtyJson) ->
@@ -41,6 +42,18 @@ class SenderValidatorNullSafetyTest {
             assertNotNull(result)
             assertFalse(result.valid, "type=$type should be invalid for dirty json")
         }
+    }
+
+    @Test
+    fun validateForEnable_qqBotAcceptsCompleteConfig() {
+        val sender = newSender(
+            SenderType.QQ_BOT,
+            """{"appId":"102075492","appSecret":"secret","targetType":"group","targetId":"OPENID","msgType":"text"}""",
+        )
+
+        val result = SenderValidator.validateForEnable(sender)
+
+        assertTrue(result.valid)
     }
 
     @Test

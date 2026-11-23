@@ -35,6 +35,7 @@ class SenderSettingSchemasTest {
             SenderType.PUSHDEER,
             SenderType.YUNHU,
             SenderType.MATRIX,
+            SenderType.QQ_BOT,
         )
 
         assertEquals(expectedTypes, SenderSettingSchemas.all.map { it.senderType })
@@ -125,6 +126,12 @@ class SenderSettingSchemasTest {
         assertFieldDefault(SenderType.MATRIX, "proxyType", "DIRECT")
         assertFieldOptions(SenderType.MATRIX, "messageType", "text", "markdown")
         assertFieldOptions(SenderType.MATRIX, "proxyType", "DIRECT", "HTTP", "SOCKS")
+        assertRequired(SenderType.QQ_BOT, "appId", "appSecret", "targetId")
+        assertFieldType(SenderType.QQ_BOT, "appSecret", SenderSettingFieldType.SECRET)
+        assertFieldDefault(SenderType.QQ_BOT, "targetType", "group")
+        assertFieldDefault(SenderType.QQ_BOT, "msgType", "text")
+        assertFieldOptions(SenderType.QQ_BOT, "targetType", "group", "user")
+        assertFieldOptions(SenderType.QQ_BOT, "msgType", "text", "markdown")
     }
 
     @Test
