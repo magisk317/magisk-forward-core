@@ -13,6 +13,7 @@ import io.github.magisk317.forward.sender.config.NtfySetting
 import io.github.magisk317.forward.sender.config.PushdeerSetting
 import io.github.magisk317.forward.sender.config.PushplusSetting
 import io.github.magisk317.forward.sender.config.QqBotSetting
+import io.github.magisk317.forward.sender.config.WechatClawBotSetting
 import io.github.magisk317.forward.sender.config.ServerchanSetting
 import io.github.magisk317.forward.sender.config.SmsSetting
 import io.github.magisk317.forward.sender.config.SocketSetting
@@ -24,6 +25,7 @@ import io.github.magisk317.forward.sender.config.WeworkRobotSetting
 import io.github.magisk317.forward.sender.config.YunhuSetting
 import io.github.magisk317.forward.engine.sender.SenderType
 import io.github.magisk317.xposed.logging.MagiskOtel
+import java.net.URI
 
 data class SenderValidationResult(
     val valid: Boolean,
@@ -31,6 +33,8 @@ data class SenderValidationResult(
 )
 
 object SenderValidator {
+    private const val DEFAULT_WECHAT_API_BASE_URL = "https://ilinkai.weixin.qq.com"
+    private const val DEFAULT_HTTPS_PORT = 443
 
     fun validateForEnable(
         sender: Sender,
@@ -194,6 +198,17 @@ object SenderValidator {
                         setting.appId.isBlank() || setting.appSecret.isBlank() ->
                             invalid("QQ机器人 appId/appSecret 不能为空")
                         setting.targetId.isBlank() -> invalid("QQ机器人 目标 ID 不能为空")
+                        setting.targetType !in setOf("group", "user") ->
+                            invalid("QQ机器人目标类型仅支持群聊或单聊")
+                        else -> ok()
+                    }
+                }
+                SenderType.WECHAT_CLAWBOT -> {
+                    val setting = SenderSettingJson.decode(WechatClawBotSetting.serializer(), safeSender.jsonSetting)
+                    when {
+                        setting.botToken.isBlank() -> invalid("微信 ClawBot 未绑定，请先在渠道配置里扫码绑定")
+                        setting.ilinkUserId.isBlank() -> invalid("微信 ClawBot 缺少用户 ID，请重新扫码绑定")
+                        !isValidWechatApiBaseUrl(setting.apiBaseUrl) -> invalid("微信 ClawBot API 地址无效")
                         else -> ok()
                     }
                 }
@@ -222,6 +237,16 @@ object SenderValidator {
 
     private fun isHttpWebhookUrl(url: String): Boolean {
         return url.trim().startsWith(prefix = "http://", ignoreCase = true)
+    }
+
+    private fun isValidWechatApiBaseUrl(value: String): Boolean {
+        val candidate = value.trim().trimEnd('/').ifBlank { DEFAULT_WECHAT_API_BASE_URL }
+        val uri = runCatching { URI(candidate) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        val trustedHost = host == "weixin.qq.com" || host.endsWith(".weixin.qq.com")
+        return uri.scheme == "https" && trustedHost && uri.userInfo == null &&
+            uri.rawPath in listOf("", "/") && uri.query == null && uri.fragment == null &&
+            uri.port in listOf(-1, DEFAULT_HTTPS_PORT)
     }
 
     private fun isValidNtfyPriority(priority: String): Boolean {

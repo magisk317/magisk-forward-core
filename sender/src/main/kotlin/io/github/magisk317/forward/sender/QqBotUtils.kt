@@ -12,6 +12,7 @@ import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -22,10 +23,19 @@ object QqBotUtils {
     private const val JSON_MEDIA_TYPE = "application/json; charset=utf-8"
     private const val TOKEN_EXPIRY_BUFFER_SECONDS = 120L
     private const val DEFAULT_TOKEN_EXPIRY_SECONDS = 7200L
+    private const val HEX_BYTE_WIDTH = 2
+    private const val BYTE_MASK = 0xff
+    private const val HTTP_UNAUTHORIZED = 401
+    private const val HTTP_FORBIDDEN = 403
     private const val MSG_TYPE_TEXT = 0
     private const val MSG_TYPE_MARKDOWN = 2
 
-    private data class TokenCache(val token: String, val expiresAt: Long)
+    private data class TokenCache(
+        val token: String,
+        val expiresAt: Long,
+        val credentialFingerprint: String,
+    )
+    internal data class AccessToken(val token: String, val expiresInSeconds: Long)
 
     private val tokenCache = ConcurrentHashMap<String, TokenCache>()
 
@@ -42,10 +52,24 @@ object QqBotUtils {
         }
     }
 
+    internal fun targetPath(targetType: String, targetId: String): String {
+        require(targetId.isNotBlank()) { "QQ机器人目标 ID 不能为空" }
+        val prefix = when (targetType.trim().lowercase()) {
+            "user" -> "v2/users"
+            "group" -> "v2/groups"
+            else -> throw IllegalArgumentException("QQ机器人目标类型仅支持群聊或单聊")
+        }
+        return "$prefix/${SenderSigning.urlEncode(targetId)}/messages"
+    }
+
     private suspend fun accessToken(setting: QqBotSetting): String = withContext(Dispatchers.IO) {
+        val credentialFingerprint = credentialFingerprint(setting.appSecret)
         val cached = tokenCache[setting.appId]
-        if (cached != null && cached.expiresAt > System.currentTimeMillis()) {
+        if (cached?.credentialFingerprint == credentialFingerprint && cached.expiresAt > System.currentTimeMillis()) {
             return@withContext cached.token
+        }
+        if (cached != null && cached.credentialFingerprint != credentialFingerprint) {
+            tokenCache.remove(setting.appId, cached)
         }
         val payload = SenderWireJson.encode(
             buildJsonObject {
@@ -57,22 +81,43 @@ object QqBotUtils {
             .url(TOKEN_URL)
             .post(payload.toRequestBody(JSON_MEDIA_TYPE.toMediaType()))
             .build()
-        val raw = RelayHttpClients.default.newCall(request).execute().use { response ->
-            response.body.string()
+        val (raw, httpCode, httpMessage) = RelayHttpClients.default.newCall(request).execute().use { response ->
+            Triple(response.body.string(), response.code, response.message)
         }
+        val accessToken = parseAccessTokenResponse(raw, httpCode, httpMessage)
+        tokenCache[setting.appId] = TokenCache(
+            token = accessToken.token,
+            expiresAt = System.currentTimeMillis() +
+                (accessToken.expiresInSeconds - TOKEN_EXPIRY_BUFFER_SECONDS).coerceAtLeast(0L) * 1000,
+            credentialFingerprint = credentialFingerprint,
+        )
+        accessToken.token
+    }
+
+    private fun credentialFingerprint(secret: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(secret.toByteArray(Charsets.UTF_8))
+        return digest.joinToString(separator = "") { byte ->
+            (byte.toInt() and BYTE_MASK).toString(16).padStart(HEX_BYTE_WIDTH, '0')
+        }
+    }
+
+    internal fun parseAccessTokenResponse(raw: String, httpCode: Int, httpMessage: String): AccessToken {
         val result = SenderWireJson.decodeOrNull<QqBotResult>(raw)
         val token = result?.accessToken.orEmpty()
-        if (token.isBlank()) {
-            SLog.e(TAG, "Fetch token failed: code=${result?.code} message=${result?.message} raw=${raw.take(200)}")
-            val reason = result?.message?.takeIf { it.isNotBlank() } ?: raw.take(120)
+        val errorCode = result?.effectiveErrorCode ?: 0L
+        if (httpCode !in 200..299 || token.isBlank() || errorCode != 0L) {
+            SLog.e(TAG, "Fetch token failed: http=$httpCode code=$errorCode")
+            val reason = if (httpCode !in 200..299) {
+                "HTTP $httpCode $httpMessage"
+            } else {
+                "响应缺少有效 access_token (code=$errorCode)"
+            }
             throw IllegalStateException("QQ机器人获取 token 失败: $reason")
         }
-        val expiresIn = result?.expiresIn?.toLongOrNull()?.takeIf { it > 0L } ?: DEFAULT_TOKEN_EXPIRY_SECONDS
-        tokenCache[setting.appId] = TokenCache(
+        return AccessToken(
             token = token,
-            expiresAt = System.currentTimeMillis() + (expiresIn - TOKEN_EXPIRY_BUFFER_SECONDS) * 1000,
+            expiresInSeconds = result?.expiresIn?.takeIf { it > 0L } ?: DEFAULT_TOKEN_EXPIRY_SECONDS,
         )
-        token
     }
 
     private suspend fun sendMessage(setting: QqBotSetting, token: String, msgInfo: MsgInfo) {
@@ -96,12 +141,7 @@ object QqBotUtils {
                 }
             },
         )
-        val targetId = SenderSigning.urlEncode(setting.targetId)
-        val path = if (setting.targetType.equals("user", ignoreCase = true)) {
-            "v2/users/$targetId/messages"
-        } else {
-            "v2/groups/$targetId/messages"
-        }
+        val path = targetPath(setting.targetType, setting.targetId)
         val request = Request.Builder()
             .url("$API_BASE_URL/$path")
             .header("Authorization", "QQBot $token")
@@ -111,12 +151,22 @@ object QqBotUtils {
             RelayHttpClients.default.newCall(request).execute().use { response ->
                 val raw = response.body.string()
                 val result = SenderWireJson.decodeOrNull<QqBotResult>(raw)
-                val errCode = result?.errCode ?: 0L
+                val errCode = result?.effectiveErrorCode ?: 0L
                 if (!response.isSuccessful || errCode != 0L) {
-                    SLog.e(TAG, "Send failed: http=${response.code} errCode=$errCode message=${result?.message}")
-                    throw IllegalStateException("QQ机器人发送失败: ${describeError(errCode, result?.message)}")
+                    if (response.code == HTTP_UNAUTHORIZED || response.code == HTTP_FORBIDDEN) {
+                        tokenCache.remove(setting.appId)
+                    }
+                    val message = result?.effectiveMessage
+                    SLog.e(TAG, "Send failed: http=${response.code} errCode=$errCode message=$message")
+                    throw IllegalStateException("QQ机器人发送失败: ${describeError(errCode, message)}")
                 }
-                SLog.i(TAG, "QQ bot send success: id=${result?.id}")
+                if (result == null) {
+                    throw IllegalStateException("QQ机器人发送失败: 响应解析失败")
+                }
+                if (result.id.isBlank() && result.timestamp.isBlank()) {
+                    throw IllegalStateException("QQ机器人发送失败: 响应缺少消息回执")
+                }
+                SLog.i(TAG, "QQ bot send success: id=${result.id}")
             }
         }
     }

@@ -36,6 +36,7 @@ class SenderSettingSchemasTest {
             SenderType.YUNHU,
             SenderType.MATRIX,
             SenderType.QQ_BOT,
+            SenderType.WECHAT_CLAWBOT,
         )
 
         assertEquals(expectedTypes, SenderSettingSchemas.all.map { it.senderType })
@@ -132,6 +133,9 @@ class SenderSettingSchemasTest {
         assertFieldDefault(SenderType.QQ_BOT, "msgType", "text")
         assertFieldOptions(SenderType.QQ_BOT, "targetType", "group", "user")
         assertFieldOptions(SenderType.QQ_BOT, "msgType", "text", "markdown")
+        assertRequired(SenderType.WECHAT_CLAWBOT, "botToken", "ilinkUserId")
+        assertFieldType(SenderType.WECHAT_CLAWBOT, "botToken", SenderSettingFieldType.SECRET)
+        assertFieldDefault(SenderType.WECHAT_CLAWBOT, "apiBaseUrl", "https://ilinkai.weixin.qq.com")
     }
 
     @Test

@@ -35,6 +35,7 @@ object SenderRuntimeInstaller {
     }
 
     fun install(): SenderRuntimeServices {
+        WechatClawBotBindingProvider.install(WechatClawBotBindingClientImpl)
         val startedAt = System.nanoTime()
         return runCatching {
             SenderRuntimeServiceRegistry.install(

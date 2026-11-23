@@ -22,6 +22,7 @@ object SenderType {
     const val PUSHDEER = 18
     const val MATRIX = 19
     const val QQ_BOT = 20
+    const val WECHAT_CLAWBOT = 21
 
     fun defaultName(type: Int): String = when (type) {
         DINGTALK_GROUP_ROBOT -> "钉钉群机器人"
@@ -45,6 +46,7 @@ object SenderType {
         PUSHDEER -> "PushDeer"
         MATRIX -> "Matrix"
         QQ_BOT -> "QQ机器人"
+        WECHAT_CLAWBOT -> "微信ClawBot"
         else -> "未知通道$type"
     }
 
@@ -75,6 +77,7 @@ object SenderType {
         PUSHDEER -> "pushdeer"
         MATRIX -> "matrix"
         QQ_BOT -> "qq_bot"
+        WECHAT_CLAWBOT -> "wechat_clawbot"
         else -> "unknown_$type"
     }
 

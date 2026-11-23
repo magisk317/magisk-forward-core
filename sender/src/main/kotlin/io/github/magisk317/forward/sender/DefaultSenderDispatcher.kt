@@ -19,6 +19,7 @@ import io.github.magisk317.forward.sender.config.PushdeerSetting
 import io.github.magisk317.forward.sender.config.PushplusSetting
 import io.github.magisk317.forward.sender.config.QqBotSetting
 import io.github.magisk317.forward.sender.config.ServerchanSetting
+import io.github.magisk317.forward.sender.config.WechatClawBotSetting
 import io.github.magisk317.forward.sender.config.SmsSetting
 import io.github.magisk317.forward.sender.config.SocketSetting
 import io.github.magisk317.forward.sender.config.TelegramSetting
@@ -205,6 +206,10 @@ class DefaultSenderDispatcher(private val context: Context) : SenderDispatcher {
                 )
                 SenderType.QQ_BOT -> QqBotUtils.sendMsg(
                     SenderSettingJson.decode(QqBotSetting.serializer(), safeSender.jsonSetting),
+                    msgInfo,
+                )
+                SenderType.WECHAT_CLAWBOT -> WechatClawBotUtils.sendMsg(
+                    SenderSettingJson.decode(WechatClawBotSetting.serializer(), safeSender.jsonSetting),
                     msgInfo,
                 )
                 else -> {

@@ -34,6 +34,7 @@ class SenderValidatorNullSafetyTest {
             SenderType.YUNHU to """{"token":null,"recvId":null}""",
             SenderType.MATRIX to """{"homeserver":null,"username":null,"password":null,"accessToken":null,"roomId":null,"messageType":null,"proxyType":null}""",
             SenderType.QQ_BOT to """{"appId":null,"appSecret":null,"targetType":null,"targetId":null,"msgType":null}""",
+            SenderType.WECHAT_CLAWBOT to """{"botToken":null,"ilinkUserId":null,"titleTemplate":null}""",
         )
 
         dirtyCases.forEach { (type, dirtyJson) ->
@@ -49,6 +50,42 @@ class SenderValidatorNullSafetyTest {
         val sender = newSender(
             SenderType.QQ_BOT,
             """{"appId":"102075492","appSecret":"secret","targetType":"group","targetId":"OPENID","msgType":"text"}""",
+        )
+
+        val result = SenderValidator.validateForEnable(sender)
+
+        assertTrue(result.valid)
+    }
+
+    @Test
+    fun validateForEnable_wechatClawBotRejectsUntrustedApiBaseUrl() {
+        val sender = newSender(
+            SenderType.WECHAT_CLAWBOT,
+            """{"botToken":"token","ilinkUserId":"user","apiBaseUrl":"https://attacker.example"}""",
+        )
+
+        val result = SenderValidator.validateForEnable(sender)
+
+        assertFalse(result.valid)
+    }
+
+    @Test
+    fun validateForEnable_qqBotRejectsUnknownTargetType() {
+        val sender = newSender(
+            SenderType.QQ_BOT,
+            """{"appId":"102075492","appSecret":"secret","targetType":"other","targetId":"OPENID"}""",
+        )
+
+        val result = SenderValidator.validateForEnable(sender)
+
+        assertFalse(result.valid)
+    }
+
+    @Test
+    fun validateForEnable_wechatClawBotAcceptsBoundConfig() {
+        val sender = newSender(
+            SenderType.WECHAT_CLAWBOT,
+            """{"botToken":"token","ilinkUserId":"user","titleTemplate":""}""",
         )
 
         val result = SenderValidator.validateForEnable(sender)

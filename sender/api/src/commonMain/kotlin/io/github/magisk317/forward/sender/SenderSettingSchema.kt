@@ -306,6 +306,13 @@ object SenderSettingSchemas {
             field("msgType", aliases = arrayOf("s"), defaultValue = "text", options = arrayOf("text", "markdown")),
             field("titleTemplate", aliases = arrayOf("t")),
         ),
+        schema(
+            SenderType.WECHAT_CLAWBOT,
+            field("botToken", SenderSettingFieldType.SECRET, requiredForEnable = true, aliases = arrayOf("o")),
+            field("ilinkUserId", requiredForEnable = true, aliases = arrayOf("p")),
+            field("titleTemplate", aliases = arrayOf("q")),
+            field("apiBaseUrl", aliases = arrayOf("r"), defaultValue = "https://ilinkai.weixin.qq.com"),
+        ),
     )
 
     val byType: Map<Int, SenderSettingSchema> = all.associateBy { it.senderType }

@@ -18,6 +18,7 @@ import io.github.magisk317.forward.sender.config.SocketSetting
 import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
+import io.github.magisk317.forward.sender.config.WechatClawBotSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
 import io.github.magisk317.forward.sender.config.YunhuSetting
@@ -170,6 +171,12 @@ object SenderSettingSanitizer {
                 canonicalJson,
                 QqBotSetting.serializer(),
                 ::sanitizeQqBotSetting,
+            )
+            SenderType.WECHAT_CLAWBOT -> sanitizeSettingJson(
+                parseJson,
+                canonicalJson,
+                WechatClawBotSetting.serializer(),
+                ::sanitizeWechatClawBotSetting,
             )
 
             else -> if (json.isBlank()) "" else json
@@ -492,7 +499,9 @@ object SenderSettingSanitizer {
         val setting = QqBotSetting(
             appId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appId, rawJson, "appId")),
             appSecret = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appSecret, rawJson, "appSecret")),
-            targetType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.targetType, rawJson, "targetType")).ifBlank { defaults.targetType },
+            targetType = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.targetType, rawJson, "targetType"),
+            ).trim().lowercase().ifBlank { defaults.targetType },
             targetId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.targetId, rawJson, "targetId")),
             msgType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.msgType, rawJson, "msgType")).ifBlank { defaults.msgType },
             titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
@@ -510,6 +519,18 @@ object SenderSettingSanitizer {
             targetType = repaired.string("targetType").ifBlank { defaults.targetType },
             targetId = repaired.string("targetId"),
             msgType = repaired.enumString("msgType", defaults.msgType),
+        )
+    }
+
+    fun sanitizeWechatClawBotSetting(raw: WechatClawBotSetting?, rawJson: JsonObject? = null): WechatClawBotSetting {
+        val defaults = WechatClawBotSetting()
+        return WechatClawBotSetting(
+            botToken = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.botToken, rawJson, "botToken")),
+            ilinkUserId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.ilinkUserId, rawJson, "ilinkUserId")),
+            apiBaseUrl = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.apiBaseUrl, rawJson, "apiBaseUrl"),
+            ).ifBlank { defaults.apiBaseUrl },
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
     }
 

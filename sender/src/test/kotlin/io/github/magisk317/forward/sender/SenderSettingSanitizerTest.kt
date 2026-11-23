@@ -27,6 +27,7 @@ import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
+import io.github.magisk317.forward.sender.config.WechatClawBotSetting
 import io.github.magisk317.forward.sender.config.YunhuSetting
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -74,6 +75,7 @@ class SenderSettingSanitizerTest {
             SenderType.YUNHU to """{"token":null,"recvId":null,"recvType":null,"contentType":null}""",
             SenderType.MATRIX to """{"homeserver":null,"username":null,"password":null,"accessToken":null,"roomId":null,"messageType":null,"proxyType":null}""",
             SenderType.QQ_BOT to """{"appId":null,"appSecret":null,"targetType":null,"targetId":null,"msgType":null}""",
+            SenderType.WECHAT_CLAWBOT to """{"botToken":null,"ilinkUserId":null,"titleTemplate":null}""",
         )
 
         dirtyCases.forEach { (type, dirtyJson) ->
@@ -129,6 +131,31 @@ class SenderSettingSanitizerTest {
         val setting = SenderSettingJson.decode<QqBotSetting>(sanitized.jsonSetting)
         assertEquals("user", setting.targetType)
         assertEquals("markdown", setting.msgType)
+    }
+
+    @Test
+    fun sanitizeSenderLenient_qqBotTargetType_normalizesCase() {
+        val sender = newSender(
+            SenderType.QQ_BOT,
+            """{"appId":"102075492","appSecret":"secret","targetId":"OPENID","targetType":"USER"}""",
+        )
+        val sanitized = SenderSettingSanitizer.sanitizeSenderLenient(sender)
+        val setting = SenderSettingJson.decode<QqBotSetting>(sanitized.jsonSetting)
+
+        assertEquals("user", setting.targetType)
+    }
+
+    @Test
+    fun sanitizeSenderLenient_wechatApiBaseUrl_preserved() {
+        val sender = newSender(
+            SenderType.WECHAT_CLAWBOT,
+            """{"botToken":"token","ilinkUserId":"user","apiBaseUrl":"https://region.weixin.qq.com"}""",
+        )
+
+        val sanitized = SenderSettingSanitizer.sanitizeSenderLenient(sender)
+        val setting = SenderSettingJson.decode<WechatClawBotSetting>(sanitized.jsonSetting)
+
+        assertEquals("https://region.weixin.qq.com", setting.apiBaseUrl)
     }
 
     @Test
