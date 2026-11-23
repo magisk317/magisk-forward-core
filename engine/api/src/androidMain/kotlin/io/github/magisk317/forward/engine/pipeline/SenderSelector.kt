@@ -1,5 +1,6 @@
 package io.github.magisk317.forward.engine.pipeline
 
+import io.github.magisk317.forward.contract.constant.EventOrigin
 import io.github.magisk317.forward.contract.constant.MessageType
 import io.github.magisk317.forward.engine.event.RelayEvent
 import io.github.magisk317.forward.engine.model.Sender
@@ -18,19 +19,15 @@ class SenderSelector(
         event: RelayEvent,
     ): List<Sender> {
         val now = nowProvider()
-        val scopedSenders = event.targetSenderIds
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { targetIds -> enabledSenders.filter { it.id in targetIds } }
-            ?: enabledSenders
+        val scopedSenders = SenderSelectionPolicy.scopeSenders(enabledSenders, event)
         return scopedSenders.filter { sender ->
-            when (event.messageType) {
-                MessageType.SMS_CODE -> sender.receiveCode == 1
-                MessageType.SMS_PLAIN -> sender.receiveNonCode == 1
-                MessageType.APP_NOTIFY -> sender.receiveAppNotify == 1
-                MessageType.CALL_NOTIFY -> sender.receiveCallNotify == 1
-            }
-        }.filter { sender ->
-            SenderActiveScheduleEvaluator.isAllowed(sender.activeSchedule, event.messageType, now)
+            SenderSelectionPolicy.isAllowed(
+                origin = event.origin,
+                subscriptions = sender.subscriptions,
+                activeSchedule = sender.activeSchedule,
+                messageType = event.messageType,
+                now = now,
+            )
         }
     }
 
@@ -45,17 +42,11 @@ class SenderSelector(
             val allNames = allSenders.joinToString(",") { SenderType.displayName(it.type, it.name) }
             return "所有转发通道均未启用（$allNames）"
         }
-        val scopedSenders = event.targetSenderIds
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { targetIds -> enabledSenders.filter { it.id in targetIds } }
-            ?: enabledSenders
+        val scopedSenders = SenderSelectionPolicy.scopeSenders(enabledSenders, event)
+        if (event.origin == EventOrigin.INTERNAL) return "目标范围内没有启用的转发通道"
+        val subscription = SenderSelectionPolicy.subscriptionFor(event.messageType)
         val flagMatchedSenders = scopedSenders.filter { sender ->
-            when (event.messageType) {
-                MessageType.SMS_CODE -> sender.receiveCode == 1
-                MessageType.SMS_PLAIN -> sender.receiveNonCode == 1
-                MessageType.APP_NOTIFY -> sender.receiveAppNotify == 1
-                MessageType.CALL_NOTIFY -> sender.receiveCallNotify == 1
-            }
+            subscription in sender.subscriptions
         }
         if (flagMatchedSenders.isNotEmpty() && flagMatchedSenders.none {
                 SenderActiveScheduleEvaluator.isAllowed(it.activeSchedule, event.messageType, now)
@@ -71,33 +62,33 @@ class SenderSelector(
         }
         return when (event.messageType) {
             MessageType.APP_NOTIFY -> {
-                val allowed = enabledSenders.filter { it.receiveAppNotify == 1 }
+                val allowed = enabledSenders.filter { subscription in it.subscriptions }
                 val blockedNames = enabledSenders
-                    .filter { it.receiveAppNotify != 1 }
+                    .filter { subscription !in it.subscriptions }
                     .joinToString(",") { SenderType.displayName(it.type, it.name) }
                 "已启用通道均关闭了“转发应用通知”开关（enabled=${enabledSenders.size}, matched=${allowed.size}, blocked=$blockedNames）"
             }
 
             MessageType.CALL_NOTIFY -> {
-                val allowed = enabledSenders.filter { it.receiveCallNotify == 1 }
+                val allowed = enabledSenders.filter { subscription in it.subscriptions }
                 val blockedNames = enabledSenders
-                    .filter { it.receiveCallNotify != 1 }
+                    .filter { subscription !in it.subscriptions }
                     .joinToString(",") { SenderType.displayName(it.type, it.name) }
                 "已启用通道均关闭了“转发通话通知”开关（enabled=${enabledSenders.size}, matched=${allowed.size}, blocked=$blockedNames）"
             }
 
             MessageType.SMS_CODE -> {
-                val allowed = enabledSenders.filter { it.receiveCode == 1 }
+                val allowed = enabledSenders.filter { subscription in it.subscriptions }
                 val blockedNames = enabledSenders
-                    .filter { it.receiveCode != 1 }
+                    .filter { subscription !in it.subscriptions }
                     .joinToString(",") { SenderType.displayName(it.type, it.name) }
                 "已启用通道均关闭了“转发验证码短信”开关（enabled=${enabledSenders.size}, matched=${allowed.size}, blocked=$blockedNames）"
             }
 
             MessageType.SMS_PLAIN -> {
-                val allowed = enabledSenders.filter { it.receiveNonCode == 1 }
+                val allowed = enabledSenders.filter { subscription in it.subscriptions }
                 val blockedNames = enabledSenders
-                    .filter { it.receiveNonCode != 1 }
+                    .filter { subscription !in it.subscriptions }
                     .joinToString(",") { SenderType.displayName(it.type, it.name) }
                 "已启用通道均关闭了“转发非验证码短信”开关（enabled=${enabledSenders.size}, matched=${allowed.size}, blocked=$blockedNames）"
             }

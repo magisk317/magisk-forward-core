@@ -591,57 +591,58 @@ open class ForwardReceiver : BroadcastReceiver() {
         forwardSource: String,
     ): Boolean {
         val env = ForwardIngressEnvironment.get()
-        val messageTypeEnabled = env.isAppNotifyMessageTypeEnabled()
-        val forwardTypeEnabled = env.isForwardAppNotifyEnabled()
         val pkg = packageName.orEmpty().trim()
         if (pkg.isEmpty()) {
             env.trace.w(
                 traceId,
                 "App notify gate pkg=<empty> source=$forwardSource " +
-                    "messageTypeEnabled=$messageTypeEnabled forwardTypeEnabled=$forwardTypeEnabled " +
                     "final_decision=drop reason=empty_package",
             )
             XLog.w(
-                message = "App notify gate: empty package source=%s messageTypeEnabled=%s forwardTypeEnabled=%s final_decision=drop",
+                message = "App notify gate: empty package source=%s final_decision=drop",
                 forwardSource,
-                messageTypeEnabled,
-                forwardTypeEnabled,
             )
             return false
         }
         val appState = env.appForwardingState(pkg)
-        val enabled = appState?.forwarding == true
-        val configured = appState?.forwardingConfigured == true || enabled
-        val allowWhenMissing = !configured
+        if (appState?.ingressMode == AppIngressMode.DROP) {
+            env.trace.i(
+                traceId,
+                "App notify gate pkg=$pkg source=$forwardSource final_decision=drop reason=category_off",
+            )
+            return false
+        }
+        if (appState?.ingressMode == AppIngressMode.LOCAL_ONLY) {
+            env.trace.i(
+                traceId,
+                "App notify gate pkg=$pkg source=$forwardSource final_decision=local_only",
+            )
+            return true
+        }
+        val sourceMode = appState?.sourceMode
         val state = when {
-            !configured -> "missing"
-            enabled -> "enabled"
+            sourceMode == null || sourceMode.name == "UNCONFIGURED" -> "unconfigured"
+            sourceMode.name == "ENABLED" -> "enabled"
             else -> "disabled"
         }
         val finalDecision = when {
-            !messageTypeEnabled -> "drop_message_type_disabled"
-            !forwardTypeEnabled -> "drop_forward_type_disabled"
-            enabled -> "forward"
-            allowWhenMissing -> "drop_missing"
-            else -> "drop"
+            sourceMode?.name == "ENABLED" -> "forward"
+            sourceMode?.name == "UNCONFIGURED" -> "drop_unconfigured"
+            else -> "drop_disabled"
         }
         env.trace.i(
             traceId,
             "App notify gate pkg=$pkg source=$forwardSource state=$state " +
-                "messageTypeEnabled=$messageTypeEnabled forwardTypeEnabled=$forwardTypeEnabled " +
                 "final_decision=$finalDecision",
         )
         XLog.d(
-            message = "App notify gate: pkg=%s source=%s state=%s messageTypeEnabled=%s forwardTypeEnabled=%s final_decision=%s",
+            message = "App notify gate: pkg=%s source=%s state=%s final_decision=%s",
             pkg,
             forwardSource,
             state,
-            messageTypeEnabled,
-            forwardTypeEnabled,
             finalDecision,
         )
-        if (!messageTypeEnabled || !forwardTypeEnabled) return false
-        return enabled
+        return AppNotificationIngressPolicy.shouldAccept(pkg, appState)
     }
 
     private fun setOrderedResult(

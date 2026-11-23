@@ -26,10 +26,7 @@ data class ForwardSenderEntity(
     @ColumnInfo(name = "json_setting", defaultValue = "") var jsonSetting: String,
     @ColumnInfo(name = "status", defaultValue = "1") var status: Int = 1,
     @ColumnInfo(name = "time") var time: Date = Date(),
-    @ColumnInfo(name = "receive_code", defaultValue = "1") var receiveCode: Int = 1,
-    @ColumnInfo(name = "receive_non_code", defaultValue = "0") var receiveNonCode: Int = 0,
-    @ColumnInfo(name = "receive_app_notify", defaultValue = "1") var receiveAppNotify: Int = 1,
-    @ColumnInfo(name = "receive_call_notify", defaultValue = "0") var receiveCallNotify: Int = 0,
+    @ColumnInfo(name = "subscriptions_mask", defaultValue = "7") var subscriptionsMask: Int = 7,
     @ColumnInfo(name = "active_schedule_json", defaultValue = "") var activeScheduleJson: String = "",
     @ColumnInfo(name = "priority", defaultValue = "0") var priority: Int = 0,
     @ColumnInfo(name = "custom_template", defaultValue = "") var customTemplate: String = "",
@@ -90,8 +87,7 @@ data class ForwardAppInfoEntity(
     @PrimaryKey @ColumnInfo(name = "package_name") val packageName: String,
     @ColumnInfo(name = "label") val label: String? = null,
     @ColumnInfo(name = "blocked") val blocked: Boolean = false,
-    @ColumnInfo(name = "forwarding") val forwarding: Boolean = false,
-    @ColumnInfo(name = "forwarding_configured") val forwardingConfigured: Boolean = false,
+    @ColumnInfo(name = "source_mode", defaultValue = "'UNCONFIGURED'") val sourceMode: String = "UNCONFIGURED",
     @ColumnInfo(name = "notify_template") val notifyTemplate: String = "",
 )
 

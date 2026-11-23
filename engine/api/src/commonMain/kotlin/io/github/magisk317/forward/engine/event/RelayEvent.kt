@@ -1,5 +1,6 @@
 package io.github.magisk317.forward.engine.event
 
+import io.github.magisk317.forward.contract.constant.EventOrigin
 import io.github.magisk317.forward.contract.constant.MessageType
 
 data class RelayEvent(
@@ -20,6 +21,7 @@ data class RelayEvent(
     val phoneArea: String = "",
     val appIcon: String = "",
     val targetSenderIds: List<Long>? = null,
+    val origin: EventOrigin = EventOrigin.EXTERNAL,
 ) {
     fun isCallAlertStart(): Boolean {
         if (messageType != MessageType.CALL_NOTIFY) return false
@@ -51,6 +53,7 @@ data class RelayEvent(
                 simSlot = -1,
                 subId = 0,
                 targetSenderIds = listOf(senderId),
+                origin = EventOrigin.INTERNAL,
             )
         }
     }

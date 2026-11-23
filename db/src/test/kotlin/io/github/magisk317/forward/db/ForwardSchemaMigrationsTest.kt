@@ -1,11 +1,14 @@
 package io.github.magisk317.forward.db
 
 import java.io.File
+import java.lang.reflect.Proxy
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -33,11 +36,81 @@ class ForwardSchemaMigrationsTest {
     }
 
     @Test
+    fun migration4To5_rebuildsConfigurationTablesAndMapsLegacyValues() {
+        val statements = mutableListOf<String>()
+        val database = Proxy.newProxyInstance(
+            SupportSQLiteDatabase::class.java.classLoader,
+            arrayOf(SupportSQLiteDatabase::class.java),
+        ) { _, method, args ->
+            if (method.name == "execSQL") statements += args!![0] as String
+            null
+        } as SupportSQLiteDatabase
+
+        ForwardSchemaMigrations.MIGRATION_4_5.migrate(database)
+
+        assertEquals(4, ForwardSchemaMigrations.MIGRATION_4_5.startVersion)
+        assertEquals(5, ForwardSchemaMigrations.MIGRATION_4_5.endVersion)
+        assertEquals(8, statements.size)
+
+        val senderCreate = statements[0]
+        assertTrue(senderCreate.contains("`subscriptions_mask` INTEGER NOT NULL DEFAULT 7"), senderCreate)
+        assertTrue(senderCreate.contains("`active_schedule_json` TEXT NOT NULL DEFAULT ''"), senderCreate)
+        assertTrue(senderCreate.contains("PRIMARY KEY AUTOINCREMENT"), senderCreate)
+        val senderCopy = statements[1]
+        listOf(
+            "`id`", "`type`", "`name`", "`json_setting`", "`status`", "`time`",
+            "`active_schedule_json`", "`priority`", "`custom_template`",
+        ).forEach { assertTrue(senderCopy.contains(it), senderCopy) }
+        listOf("receive_code", "receive_non_code", "receive_app_notify", "receive_call_notify")
+            .forEach { assertTrue(senderCopy.contains(it), senderCopy) }
+        assertTrue(senderCopy.contains("CASE WHEN `receive_code` = 1 THEN 1"), senderCopy)
+        assertTrue(senderCopy.contains("CASE WHEN `receive_non_code` = 1 THEN 2"), senderCopy)
+        assertTrue(senderCopy.contains("CASE WHEN `receive_app_notify` = 1 THEN 4"), senderCopy)
+        assertTrue(senderCopy.contains("CASE WHEN `receive_call_notify` = 1 THEN 8"), senderCopy)
+        assertTrue(senderCopy.endsWith("FROM `forward_sender`"), senderCopy)
+        assertEquals("DROP TABLE `forward_sender`", statements[2])
+        assertEquals("ALTER TABLE `forward_sender_v5` RENAME TO `forward_sender`", statements[3])
+
+        val appInfoCreate = statements[4]
+        assertTrue(appInfoCreate.contains("`source_mode` TEXT NOT NULL DEFAULT 'UNCONFIGURED'"), appInfoCreate)
+        val appInfoCopy = statements[5]
+        listOf("`package_name`", "`label`", "`blocked`", "`notify_template`")
+            .forEach { assertTrue(appInfoCopy.contains(it), appInfoCopy) }
+        assertTrue(appInfoCopy.contains("WHEN `forwarding` <> 0 THEN 'ENABLED'"), appInfoCopy)
+        assertTrue(appInfoCopy.contains("WHEN `forwarding_configured` <> 0 THEN 'DISABLED'"), appInfoCopy)
+        assertTrue(appInfoCopy.contains("WHEN 1 = 1 THEN 'UNCONFIGURED' END"), appInfoCopy)
+        assertTrue(appInfoCopy.endsWith("FROM `forward_app_info`"), appInfoCopy)
+        assertEquals("DROP TABLE `forward_app_info`", statements[6])
+        assertEquals("ALTER TABLE `forward_app_info_v5` RENAME TO `forward_app_info`", statements[7])
+    }
+
+    @Test
+    fun sourceModeBackfill_preservesEnabledForInconsistentLegacyFlags() {
+        assertEquals("ENABLED", ForwardSchemaMigrations.sourceModeFromLegacyFlags(forwarding = true, configured = false))
+        assertEquals("DISABLED", ForwardSchemaMigrations.sourceModeFromLegacyFlags(forwarding = false, configured = true))
+        assertEquals("UNCONFIGURED", ForwardSchemaMigrations.sourceModeFromLegacyFlags(forwarding = false, configured = false))
+    }
+
+    @Test
+    fun schemaV5_replacesLegacyConfigurationColumns() {
+        val schema = exportedSchema(5)
+        val senderSql = schema.getValue("forward_sender")
+        assertTrue(senderSql.contains("`subscriptions_mask` INTEGER NOT NULL DEFAULT 7"), senderSql)
+        listOf("receive_code", "receive_non_code", "receive_app_notify", "receive_call_notify")
+            .forEach { assertFalse(senderSql.contains(it), senderSql) }
+
+        val appInfoSql = schema.getValue("forward_app_info")
+        assertTrue(appInfoSql.contains("`source_mode` TEXT NOT NULL DEFAULT 'UNCONFIGURED'"), appInfoSql)
+        assertFalse(appInfoSql.contains("`forwarding`"), appInfoSql)
+        assertFalse(appInfoSql.contains("`forwarding_configured`"), appInfoSql)
+    }
+
+    @Test
     fun scheduledTasksHaveStableSyncIdsInNextSchema() {
         val schemaFile = workspaceFile(
-            "db/schemas/io.github.magisk317.forward.db.ForwardDatabase/4.json",
+            "db/schemas/io.github.magisk317.forward.db.ForwardDatabase/5.json",
         )
-        assertTrue(schemaFile.isFile, "ForwardDatabase v4 schema with stable task IDs is missing")
+        assertTrue(schemaFile.isFile, "ForwardDatabase v5 schema with stable task IDs is missing")
 
         val root = Json.parseToJsonElement(schemaFile.readText()).jsonObject
         val task = root.getValue("database").jsonObject.getValue("entities").jsonArray

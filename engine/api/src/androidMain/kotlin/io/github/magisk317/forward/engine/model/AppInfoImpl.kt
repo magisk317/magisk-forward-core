@@ -1,6 +1,7 @@
 package io.github.magisk317.forward.engine.model
 
 import android.os.Parcelable
+import io.github.magisk317.forward.contract.constant.AppSourceMode
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
@@ -18,7 +19,6 @@ data class AppInfoImpl(
     override val packageName: String = "",
     override val label: String? = null,
     override val blocked: Boolean = false,
-    override val forwarding: Boolean = false,
-    override val forwardingConfigured: Boolean = false,
+    override val sourceMode: AppSourceMode = AppSourceMode.UNCONFIGURED,
     override val notifyTemplate: String = "",
 ) : Parcelable, AppInfoData

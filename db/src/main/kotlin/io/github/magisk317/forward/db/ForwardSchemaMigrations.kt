@@ -4,9 +4,34 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * forward.db schema repairs that change a primary key, kept next to the entities they fix.
+ * Forward database schema migrations kept next to the entities they fix.
  */
 internal object ForwardSchemaMigrations {
+
+    private data class LegacySourceModeRule(
+        val sqlCondition: String,
+        val sourceMode: String,
+        val matches: (forwarding: Boolean, configured: Boolean) -> Boolean,
+    )
+
+    private val legacySourceModeRules = listOf(
+        LegacySourceModeRule("`forwarding` <> 0", "ENABLED") { forwarding, _ -> forwarding },
+        LegacySourceModeRule("`forwarding_configured` <> 0", "DISABLED") { forwarding, configured ->
+            !forwarding && configured
+        },
+        LegacySourceModeRule("1 = 1", "UNCONFIGURED") { forwarding, configured ->
+            !forwarding && !configured
+        },
+    )
+
+    internal fun sourceModeFromLegacyFlags(forwarding: Boolean, configured: Boolean): String =
+        legacySourceModeRules.first { it.matches(forwarding, configured) }.sourceMode
+
+    private val legacySourceModeCaseSql = legacySourceModeRules.joinToString(
+        separator = " ",
+        prefix = "CASE ",
+        postfix = " END",
+    ) { rule -> "WHEN ${rule.sqlCondition} THEN '${rule.sourceMode}'" }
 
     /**
      * Tables whose `id` lost `autoGenerate` when the forward domain moved out of the
@@ -70,6 +95,48 @@ internal object ForwardSchemaMigrations {
         override fun migrate(db: SupportSQLiteDatabase) {
             autoIncrementRepairs.forEach { (table, repair) -> rebuild(db, table, repair) }
         }
+    }
+
+    val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            rebuildSenderForSubscriptions(db)
+            rebuildAppInfoForSourceMode(db)
+        }
+    }
+
+    private fun rebuildSenderForSubscriptions(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE `forward_sender_v5` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`type` INTEGER NOT NULL DEFAULT 1, `name` TEXT NOT NULL DEFAULT '', `json_setting` TEXT NOT NULL DEFAULT '', " +
+                "`status` INTEGER NOT NULL DEFAULT 1, `time` INTEGER NOT NULL, `subscriptions_mask` INTEGER NOT NULL DEFAULT 7, " +
+                "`active_schedule_json` TEXT NOT NULL DEFAULT '', `priority` INTEGER NOT NULL DEFAULT 0, " +
+                "`custom_template` TEXT NOT NULL DEFAULT '')",
+        )
+        db.execSQL(
+            "INSERT INTO `forward_sender_v5` (`id`, `type`, `name`, `json_setting`, `status`, `time`, `subscriptions_mask`, " +
+                "`active_schedule_json`, `priority`, `custom_template`) SELECT `id`, `type`, `name`, `json_setting`, `status`, `time`, " +
+                "(CASE WHEN `receive_code` = 1 THEN 1 ELSE 0 END) | " +
+                "(CASE WHEN `receive_non_code` = 1 THEN 2 ELSE 0 END) | " +
+                "(CASE WHEN `receive_app_notify` = 1 THEN 4 ELSE 0 END) | " +
+                "(CASE WHEN `receive_call_notify` = 1 THEN 8 ELSE 0 END), " +
+                "`active_schedule_json`, `priority`, `custom_template` FROM `forward_sender`",
+        )
+        db.execSQL("DROP TABLE `forward_sender`")
+        db.execSQL("ALTER TABLE `forward_sender_v5` RENAME TO `forward_sender`")
+    }
+
+    private fun rebuildAppInfoForSourceMode(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE `forward_app_info_v5` (`package_name` TEXT NOT NULL, `label` TEXT, `blocked` INTEGER NOT NULL, " +
+                "`source_mode` TEXT NOT NULL DEFAULT 'UNCONFIGURED', `notify_template` TEXT NOT NULL, PRIMARY KEY(`package_name`))",
+        )
+        db.execSQL(
+            "INSERT INTO `forward_app_info_v5` (`package_name`, `label`, `blocked`, `source_mode`, `notify_template`) " +
+                "SELECT `package_name`, `label`, `blocked`, $legacySourceModeCaseSql, `notify_template` " +
+                "FROM `forward_app_info`",
+        )
+        db.execSQL("DROP TABLE `forward_app_info`")
+        db.execSQL("ALTER TABLE `forward_app_info_v5` RENAME TO `forward_app_info`")
     }
 
     /**

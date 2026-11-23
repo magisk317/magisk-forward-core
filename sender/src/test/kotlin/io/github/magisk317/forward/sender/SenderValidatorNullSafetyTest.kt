@@ -144,9 +144,6 @@ class SenderValidatorNullSafetyTest {
             jsonSetting = json,
             status = 1,
             time = Date(),
-            receiveCode = 1,
-            receiveNonCode = 1,
-            receiveAppNotify = 1,
         )
     }
 }

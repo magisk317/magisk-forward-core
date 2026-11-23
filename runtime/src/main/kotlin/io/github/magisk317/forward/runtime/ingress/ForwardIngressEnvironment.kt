@@ -1,6 +1,7 @@
 package io.github.magisk317.forward.runtime.ingress
 
 import io.github.magisk317.forward.engine.event.RelayEvent
+import io.github.magisk317.forward.contract.constant.AppSourceMode
 
 /** Neutral outcome of handing one event to the product pipeline. */
 data class ForwardPipelineOutcome(
@@ -24,11 +25,30 @@ data class BlacklistHitRecord(
     val createdAt: Long = 0L,
 )
 
-/** Neutral app-forwarding gate state for one package. */
+/** Neutral source policy state for one package. */
 data class AppForwardingState(
-    val forwarding: Boolean,
-    val forwardingConfigured: Boolean,
+    val sourceMode: AppSourceMode,
+    val blocked: Boolean,
+    /** Product control-plane decision before per-app source policy is applied. */
+    val ingressMode: AppIngressMode = AppIngressMode.FORWARD,
 )
+
+enum class AppIngressMode {
+    DROP,
+    LOCAL_ONLY,
+    FORWARD,
+}
+
+object AppNotificationIngressPolicy {
+    fun shouldAccept(packageName: String?, state: AppForwardingState?): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        return when (state?.ingressMode ?: AppIngressMode.FORWARD) {
+            AppIngressMode.DROP -> false
+            AppIngressMode.LOCAL_ONLY -> true
+            AppIngressMode.FORWARD -> state?.sourceMode == AppSourceMode.ENABLED
+        }
+    }
+}
 
 /** A telephony notification body reclassified into code + company by the product rule catalog. */
 data class TelephonyCodeMatch(
@@ -70,11 +90,7 @@ interface ForwardIngressEnvironment {
     /** Configurable dedup window (seconds) for identical verification codes, already clamped. */
     suspend fun smsCodeDedupWindowSeconds(): Int
 
-    suspend fun isAppNotifyMessageTypeEnabled(): Boolean
-
-    suspend fun isForwardAppNotifyEnabled(): Boolean
-
-    /** Per-package forwarding gate; null when the package is unknown to the product. */
+    /** Per-package source policy; null when the package is unknown to the product. */
     suspend fun appForwardingState(packageName: String): AppForwardingState?
 
     suspend fun recordBlacklistHit(record: BlacklistHitRecord): Long?

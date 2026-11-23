@@ -1,6 +1,7 @@
 package io.github.magisk317.forward.engine.model
 
 import android.os.Parcelable
+import io.github.magisk317.forward.contract.constant.SenderSubscription
 import io.github.magisk317.forward.engine.sender.SenderActiveSchedule
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
@@ -16,10 +17,11 @@ data class Sender(
     var status: Int = 1,
     @Serializable(with = DateAsMillisSerializer::class)
     var time: Date = Date(),
-    var receiveCode: Int = 1,
-    var receiveNonCode: Int = 0,
-    var receiveAppNotify: Int = 1,
-    var receiveCallNotify: Int = 0,
+    var subscriptions: Set<SenderSubscription> = setOf(
+        SenderSubscription.SMS_CODE,
+        SenderSubscription.SMS_PLAIN,
+        SenderSubscription.APP_NOTIFY,
+    ),
     var activeSchedule: SenderActiveSchedule = SenderActiveSchedule(),
     var priority: Int = 0,
     var customTemplate: String = "",

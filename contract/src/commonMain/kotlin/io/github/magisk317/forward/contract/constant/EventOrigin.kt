@@ -1,0 +1,9 @@
+package io.github.magisk317.forward.contract.constant
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class EventOrigin {
+    EXTERNAL,
+    INTERNAL,
+}

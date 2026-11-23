@@ -12,8 +12,8 @@ import java.util.UUID
  * records: events, sender dispatch logs, and the sender/route/filter/scheduled-task
  * configuration the UI edits.
  *
- * Version 3 repairs the configuration tables' primary keys; version 4 adds
- * stable task identities and conflict metadata for device-targeted sync.
+ * Version 3 repairs configuration primary keys; version 4 adds stable task identities;
+ * version 5 replaces legacy sender/app flags with explicit control-plane state.
  */
 @TypeConverters(ForwardDateConverter::class)
 @Database(
@@ -28,7 +28,7 @@ import java.util.UUID
         ForwardRuleEntity::class,
         ForwardMetaEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class ForwardDatabase : RoomDatabase() {
@@ -125,7 +125,12 @@ abstract class ForwardDatabase : RoomDatabase() {
 
         fun build(context: Context, name: String = NAME): ForwardDatabase =
             Room.databaseBuilder(context.applicationContext, ForwardDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, ForwardSchemaMigrations.MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(
+                    MIGRATION_1_2,
+                    ForwardSchemaMigrations.MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    ForwardSchemaMigrations.MIGRATION_4_5,
+                )
                 .build()
 
         fun buildInMemory(context: Context): ForwardDatabase =
