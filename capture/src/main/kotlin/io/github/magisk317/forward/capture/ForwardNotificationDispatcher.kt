@@ -352,18 +352,19 @@ class ForwardNotificationDispatcher(
         if (!shouldAttemptRecoveryNow()) return false
         var recovered = false
         for (userHandle in targetUsers) {
-            val userId = resolveUserId(userHandle)
-            val stopped = isPackageStopped(systemContext, modulePackage, userId)
+            val userId = SystemResurrectionCoordinator.resolveUserId(userHandle)
+            val stopped = SystemResurrectionCoordinator.isPackageStopped(systemContext, modulePackage, userId)
             if (!stopped && !alwaysWake) continue
             val unstopped = if (stopped) {
-                clearPackageStoppedState(systemContext, modulePackage, userId)
+                SystemResurrectionCoordinator.clearPackageStoppedState(systemContext, modulePackage, userId)
             } else {
                 false
             }
             val recoveryToken = readIpcToken()
-            val warmedUp = wakeRecoveryService(
+            val warmedUp = SystemResurrectionCoordinator.wakeRecoveryService(
                 systemContext = systemContext,
                 modulePackage = modulePackage,
+                serviceClassName = recoveryServiceClassName,
                 userHandle = userHandle,
                 reason = reason,
                 eventId = eventId,
@@ -405,24 +406,14 @@ class ForwardNotificationDispatcher(
     ): Boolean {
         val activityClassName = relaunchActivityClassName ?: return false
         if (!shouldAttemptForegroundRelaunchNow()) return false
-        val launchIntent = Intent(Intent.ACTION_MAIN).apply {
-            setClassName(modulePackage, activityClassName)
-            addCategory(Intent.CATEGORY_DEFAULT)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra("recovery_from_pkg", sourcePackage)
-            putExtra("recovery_event_id", eventId)
-        }
-
-        val launched = runCatching {
-            HookHelpers.callMethod(systemContext, "startActivityAsUser", launchIntent, userHandle)
-            true
-        }.getOrElse {
-            runCatching {
-                systemContext.startActivity(launchIntent)
-                true
-            }.getOrDefault(false)
-        }
+        val launched = SystemResurrectionCoordinator.attemptForegroundRelaunch(
+            systemContext = systemContext,
+            modulePackage = modulePackage,
+            activityClassName = activityClassName,
+            userHandle = userHandle,
+            sourcePackage = sourcePackage,
+            eventId = eventId,
+        )
 
         if (launched) {
             XLog.w(
@@ -453,101 +444,6 @@ class ForwardNotificationDispatcher(
             lastForegroundRelaunchAttemptAt = now
         }
         return true
-    }
-
-    private fun resolveUserId(userHandle: UserHandle): Int {
-        return runCatching {
-            val method = UserHandle::class.java.getMethod("getIdentifier")
-            (method.invoke(userHandle) as? Int) ?: 0
-        }.getOrDefault(0)
-    }
-
-    private fun isPackageStopped(systemContext: Context, packageName: String, userId: Int): Boolean {
-        return runNonFatalCatching {
-            val appInfo = getApplicationInfoForUser(systemContext, packageName, userId) ?: return false
-            (appInfo.flags and ApplicationInfo.FLAG_STOPPED) != 0
-        }.getOrElse { t ->
-            XLog.w(
-                message = TAG + ": isPackageStopped failed. pkg=%s user=%d err=%s",
-                packageName,
-                userId,
-                t.message ?: t.javaClass.simpleName,
-            )
-            false
-        }
-    }
-
-    private fun getApplicationInfoForUser(systemContext: Context, packageName: String, userId: Int): ApplicationInfo? {
-        val pm = systemContext.packageManager
-        val asUser = runCatching {
-            val method = pm.javaClass.methods.firstOrNull {
-                it.name == "getApplicationInfoAsUser" && it.parameterTypes.size == 3
-            } ?: return@runCatching null
-            method.invoke(pm, packageName, CompatPackageManager.matchAllFlag(), userId) as? ApplicationInfo
-        }.getOrNull()
-        if (asUser != null) return asUser
-        return CompatPackageManager.getApplicationInfo(pm, packageName)
-    }
-
-    private fun clearPackageStoppedState(systemContext: Context, packageName: String, userId: Int): Boolean {
-        val pm = systemContext.packageManager
-        val reflected = runCatching {
-            val method = pm.javaClass.methods.firstOrNull {
-                it.name == "setPackageStoppedState" && it.parameterTypes.size == 3
-            } ?: return@runCatching false
-            method.invoke(pm, packageName, false, userId)
-            true
-        }.getOrDefault(false)
-        if (reflected) return true
-
-        val cmd = "cmd package set-stopped-state --user $userId $packageName false"
-        return runShellCommand(cmd)
-    }
-
-    private fun runShellCommand(command: String): Boolean {
-        return runCatching {
-            val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", command))
-            val exitCode = process.waitFor()
-            if (exitCode != 0) {
-                XLog.w(message = TAG + ": shell command failed(%d): %s", exitCode, command)
-            }
-            exitCode == 0
-        }.getOrElse {
-            XLog.w(
-                message = TAG + ": shell command exception: %s err=%s",
-                command,
-                it.message ?: it.javaClass.simpleName,
-            )
-            false
-        }
-    }
-
-    private fun wakeRecoveryService(
-        systemContext: Context,
-        modulePackage: String,
-        userHandle: UserHandle,
-        reason: String,
-        eventId: String,
-        token: String,
-    ): Boolean {
-        val serviceClassName = recoveryServiceClassName ?: return false
-        val wakeIntent = Intent(ForwardBroadcastContract.recoveryWakeupAction(CoreRuntime.access.actionNamespace)).apply {
-            setClassName(modulePackage, serviceClassName)
-            addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
-            putExtra(ForwardBroadcastContract.EXTRA_FORCE_STOP_REASON, reason)
-            putExtra(ForwardBroadcastContract.EXTRA_EVENT_ID, eventId)
-            if (token.isBlank()) {
-                XLog.w(TAG + ": recovery wake token empty; receiver may use legacy compat bypass")
-            } else {
-                putExtra(ForwardBroadcastContract.EXTRA_IPC_TOKEN, token)
-            }
-        }
-        val startedAsUser = runCatching {
-            HookHelpers.callMethod(systemContext, "startServiceAsUser", wakeIntent, userHandle)
-            true
-        }.getOrElse { false }
-        if (startedAsUser) return true
-        return runCatching { systemContext.startService(wakeIntent) != null }.getOrDefault(false)
     }
 
     private fun resolveTargetUsers(callerUid: Int): List<UserHandle> {
