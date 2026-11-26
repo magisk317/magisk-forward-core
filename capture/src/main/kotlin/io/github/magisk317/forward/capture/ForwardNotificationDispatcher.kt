@@ -1,7 +1,11 @@
 package io.github.magisk317.forward.capture
 
 import android.annotation.SuppressLint
+import android.app.BroadcastOptions
 import android.content.BroadcastReceiver
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -31,9 +35,13 @@ class ForwardNotificationDispatcher(
         sourcePackage: String,
         eventId: String,
         endpoint: ForwardDispatchEndpoint,
+        forceRecoveryOverride: Boolean = false,
     ) {
         withClearedCallingIdentity("sendBroadcast:$sourcePackage#$eventId") {
-            val recoveryEnabled = isForceStopRecoveryEnabled(sourcePackage)
+            val recoveryEnabled = shouldEnableForceStopRecovery(
+                forceRecoveryOverride = forceRecoveryOverride,
+                preferenceEnabled = isForceStopRecoveryEnabled(sourcePackage),
+            )
             val targetUsers = resolveTargetUsers(Binder.getCallingUid())
             if (recoveryEnabled) {
                 attemptForceStopRecoveryIfNeeded(
@@ -90,6 +98,16 @@ class ForwardNotificationDispatcher(
         recoveryEnabled: Boolean,
     ) {
         val sendIntent = Intent(intent)
+        val options: Bundle? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            runCatching {
+                BroadcastOptions.makeBasic()
+                    .setShareIdentityEnabled(true)
+                    .toBundle()
+            }.getOrNull()
+        } else {
+            null
+        }
+
         if (CoreRuntime.access.debug) {
             val resultReceiver = object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, callbackIntent: Intent?) {
@@ -135,7 +153,12 @@ class ForwardNotificationDispatcher(
 
                     runCatching {
                         // Best effort retry after process wake-up; avoid ordered callback recursion.
-                        systemContext.sendBroadcastAsUser(Intent(sendIntent), userHandle)
+                        sendBroadcastWithIdentity(
+                            systemContext = systemContext,
+                            sendIntent = Intent(sendIntent),
+                            userHandle = userHandle,
+                            options = options,
+                        )
                         XLog.w(
                             message = TAG + ": retry broadcast after recovery. pkg=%s event=%s user=%s",
                             sourcePackage,
@@ -153,18 +176,20 @@ class ForwardNotificationDispatcher(
                     }
                 }
             }
-            systemContext.sendOrderedBroadcastAsUser(
-                sendIntent,
-                userHandle,
-                null,
-                resultReceiver,
-                null,
-                0,
-                null,
-                null,
+            sendOrderedBroadcastWithIdentity(
+                systemContext = systemContext,
+                sendIntent = sendIntent,
+                userHandle = userHandle,
+                options = options,
+                resultReceiver = resultReceiver,
             )
         } else {
-            systemContext.sendBroadcastAsUser(sendIntent, userHandle)
+            sendBroadcastWithIdentity(
+                systemContext = systemContext,
+                sendIntent = sendIntent,
+                userHandle = userHandle,
+                options = options,
+            )
         }
         XLog.d(
             message = TAG + ": broadcast sent. pkg=%s event=%s user=%s ordered=%s",
@@ -173,6 +198,114 @@ class ForwardNotificationDispatcher(
             describeUserHandle(userHandle),
             CoreRuntime.access.debug,
         )
+    }
+
+
+    private fun sendOrderedBroadcastWithIdentity(
+        systemContext: Context,
+        sendIntent: Intent,
+        userHandle: UserHandle,
+        options: Bundle?,
+        resultReceiver: BroadcastReceiver,
+    ) {
+        if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val dispatchedWithHidden = runCatching {
+                val method = systemContext.javaClass.getMethod(
+                    "sendOrderedBroadcastAsUser",
+                    Intent::class.java,
+                    UserHandle::class.java,
+                    String::class.java,
+                    Int::class.javaPrimitiveType,
+                    Bundle::class.java,
+                    BroadcastReceiver::class.java,
+                    Handler::class.java,
+                    Int::class.javaPrimitiveType,
+                    String::class.java,
+                    Bundle::class.java,
+                )
+                method.invoke(
+                    systemContext,
+                    sendIntent,
+                    userHandle,
+                    null,
+                    -1,
+                    options,
+                    resultReceiver,
+                    null,
+                    0,
+                    null,
+                    null,
+                )
+                true
+            }.getOrDefault(false)
+
+            if (dispatchedWithHidden) return
+
+            val dispatchedPublic = runCatching {
+                systemContext.sendOrderedBroadcast(
+                    sendIntent,
+                    null,
+                    options,
+                    resultReceiver,
+                    null,
+                    0,
+                    null,
+                    null,
+                )
+                true
+            }.getOrDefault(false)
+
+            if (dispatchedPublic) return
+        }
+
+        systemContext.sendOrderedBroadcastAsUser(
+            sendIntent,
+            userHandle,
+            null,
+            resultReceiver,
+            null,
+            0,
+            null,
+            null,
+        )
+    }
+
+    private fun sendBroadcastWithIdentity(
+        systemContext: Context,
+        sendIntent: Intent,
+        userHandle: UserHandle,
+        options: Bundle?,
+    ) {
+        if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val dispatchedWithHidden = runCatching {
+                val method = systemContext.javaClass.getMethod(
+                    "sendBroadcastAsUser",
+                    Intent::class.java,
+                    UserHandle::class.java,
+                    String::class.java,
+                    Bundle::class.java,
+                )
+                method.invoke(
+                    systemContext,
+                    sendIntent,
+                    userHandle,
+                    null,
+                    options,
+                )
+                true
+            }.getOrDefault(false)
+
+            if (dispatchedWithHidden) return
+
+            val dispatchedPublic = runCatching {
+                systemContext.sendBroadcast(sendIntent, null, options)
+                true
+            }.getOrDefault(false)
+
+            if (dispatchedPublic) return
+        }
+
+        systemContext.sendBroadcastAsUser(sendIntent, userHandle)
     }
 
     internal fun isForceStopRecoveryEnabled(callerPackageHint: String): Boolean {
@@ -516,6 +649,11 @@ class ForwardNotificationDispatcher(
         private const val RECOVERY_PREF_CACHE_MS = 30_000L
     }
 }
+
+internal fun shouldEnableForceStopRecovery(
+    forceRecoveryOverride: Boolean,
+    preferenceEnabled: Boolean,
+): Boolean = forceRecoveryOverride || preferenceEnabled
 
 /** Runs [block] with the system-server calling identity cleared, restoring it afterwards. */
 internal inline fun <T> withClearedCallingIdentity(reason: String, block: () -> T): T {

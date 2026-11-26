@@ -65,6 +65,16 @@ class ForwardDispatchPrefsTest {
     }
 
     @Test
+    fun `battery override enables recovery even when generic preference is off`() {
+        assertTrue(shouldEnableForceStopRecovery(forceRecoveryOverride = true, preferenceEnabled = false))
+    }
+
+    @Test
+    fun `recovery remains disabled without override or preference`() {
+        assertFalse(shouldEnableForceStopRecovery(forceRecoveryOverride = false, preferenceEnabled = false))
+    }
+
+    @Test
     fun `wake extra shares the ipc token key`() {
         assertEquals(ForwardBroadcastContract.EXTRA_IPC_TOKEN, ForwardNotificationDispatcher.IPC_TOKEN_PREF_KEY)
     }
