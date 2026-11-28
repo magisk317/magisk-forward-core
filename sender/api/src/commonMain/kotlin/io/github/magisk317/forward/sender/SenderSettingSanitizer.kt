@@ -536,10 +536,8 @@ object SenderSettingSanitizer {
 
     fun sanitizeMatrixSetting(raw: MatrixSetting?, rawJson: JsonObject? = null): MatrixSetting {
         val defaults = MatrixSetting()
-        val accessToken = SenderSettingFieldRules.resolveMatrixAccessToken(raw, rawJson)
         val setting = MatrixSetting(
             homeserver = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.homeserver, rawJson, "homeserver")).ifBlank { defaults.homeserver },
-            accessToken = accessToken,
             roomId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.roomId, rawJson, "roomId")),
             messageType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.messageType, rawJson, "messageType")).ifBlank { defaults.messageType },
             titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
@@ -569,7 +567,6 @@ object SenderSettingSanitizer {
         )
         return setting.copy(
             homeserver = repaired.string("homeserver").ifBlank { defaults.homeserver },
-            accessToken = accessToken,
             roomId = repaired.string("roomId"),
             messageType = repaired.enumString("messageType", defaults.messageType),
             titleTemplate = repaired.string("titleTemplate"),

@@ -286,7 +286,6 @@ object SenderSettingSchemas {
             field("homeserver", requiredForEnable = true, aliases = arrayOf("o"), defaultValue = "https://matrix.org"),
             field("username", aliases = arrayOf("z")),
             field("password", SenderSettingFieldType.SECRET, aliases = arrayOf("A")),
-            field("accessToken", SenderSettingFieldType.SECRET, aliases = arrayOf("p")),
             field("roomId", requiredForEnable = true, aliases = arrayOf("q")),
             field("messageType", aliases = arrayOf("r"), defaultValue = "text", options = arrayOf("text", "markdown")),
             field("titleTemplate", aliases = arrayOf("s")),

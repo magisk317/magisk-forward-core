@@ -181,10 +181,8 @@ object MatrixUtils {
     /**
      * Obtain an access token for Matrix HTTP API calls.
      *
-     * Priority:
-     * 1. If username+password are configured → login via API (cached per credentials)
-     * 2. Else if accessToken is configured → use it directly
-     * 3. Else → throw
+     * Logs in with the configured username+password (cached per credentials) and
+     * throws when either is missing.
      *
      * When [forceRefresh] is true, cached token is discarded and a fresh login is performed.
      */
@@ -241,13 +239,7 @@ object MatrixUtils {
             }
         }
 
-        // Fallback: use manually configured accessToken
-        val configuredToken = setting.accessToken.trim()
-        if (configuredToken.isNotEmpty()) {
-            return configuredToken
-        }
-
-        throw IllegalStateException("Matrix 凭据缺失：未配置用户名和密码，也未配置 accessToken")
+        throw IllegalStateException("Matrix 凭据缺失：未配置用户名和密码")
     }
 
     /** Clear cached auth token so the next getAuthToken call performs a fresh login. */

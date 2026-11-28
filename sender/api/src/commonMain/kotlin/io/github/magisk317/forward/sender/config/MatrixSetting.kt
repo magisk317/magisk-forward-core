@@ -6,8 +6,6 @@ import kotlinx.serialization.Serializable as KotlinSerializable
 @KotlinSerializable
 data class MatrixSetting(
     val homeserver: String = "https://matrix.org",
-    @Deprecated("Use username+password login instead. Kept for plaintext fallback and RoomCryptoState queries.")
-    val accessToken: String = "",
     val roomId: String = "",
     val messageType: String = "text",
     val titleTemplate: String = "",

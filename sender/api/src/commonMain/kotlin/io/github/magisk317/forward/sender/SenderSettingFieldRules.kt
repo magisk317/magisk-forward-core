@@ -217,12 +217,6 @@ internal object SenderSettingFieldRules {
         return primary ?: fieldValue(rawJson, *names)
     }
 
-    internal fun resolveMatrixAccessToken(raw: MatrixSetting?, rawJson: JsonObject?): String {
-        val accessToken = raw?.legacyAccessToken()
-        if (accessToken != null) return accessToken
-        return SenderSettingFieldRules.safeString(fieldValue(rawJson, "accessToken"))
-    }
-
     internal fun fieldValue(rawJson: JsonObject?, vararg names: String): Any? {
         val element = firstFieldElement(rawJson, *names) ?: return null
         return jsonElementToAny(element)
@@ -257,11 +251,6 @@ internal object SenderSettingFieldRules {
             }
         }
     }
-
-    // Sanctioned legacy bridge: the deprecated accessToken stays readable for
-    // plaintext-fallback configs and crypto-state queries (see MatrixSetting).
-    @Suppress("DEPRECATION")
-    internal fun MatrixSetting.legacyAccessToken(): String = accessToken
 
     internal fun <T> parseSetting(json: String, serializer: KSerializer<T>): T? {
         return SenderSettingJson.decodeOrNull(serializer, json)
