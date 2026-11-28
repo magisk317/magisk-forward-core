@@ -258,6 +258,9 @@ internal object SenderSettingFieldRules {
         }
     }
 
+    // Sanctioned legacy bridge: the deprecated accessToken stays readable for
+    // plaintext-fallback configs and crypto-state queries (see MatrixSetting).
+    @Suppress("DEPRECATION")
     internal fun MatrixSetting.legacyAccessToken(): String = accessToken
 
     internal fun <T> parseSetting(json: String, serializer: KSerializer<T>): T? {
