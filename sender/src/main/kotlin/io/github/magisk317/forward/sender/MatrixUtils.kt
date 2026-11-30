@@ -9,6 +9,9 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
@@ -226,8 +229,13 @@ object MatrixUtils {
                         throw IllegalStateException("Matrix login failed: HTTP ${response.code} ${response.message}")
                     }
                     val body = response.body.string()
-                    val json = org.json.JSONObject(body)
-                    val token = json.optString("access_token", "")
+                    // Parse with the shared kotlinx serializer instead of org.json:
+                    // the android.jar stub throws "not mocked" in JVM unit tests.
+                    val token = SenderWireJson.parseElement(body)
+                        .jsonObject["access_token"]
+                        ?.jsonPrimitive
+                        ?.contentOrNull
+                        .orEmpty()
                     if (token.isEmpty()) {
                         throw IllegalStateException("Matrix login returned empty access_token")
                     }

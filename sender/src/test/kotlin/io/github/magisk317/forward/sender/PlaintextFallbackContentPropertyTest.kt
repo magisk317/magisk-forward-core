@@ -67,7 +67,6 @@ class PlaintextFallbackContentPropertyTest {
         val messageType = Arb.element("text", "markdown").bind()
         MatrixSetting(
             homeserver = "https://matrix.example.com",
-            accessToken = "test-token",
             roomId = "!room:example.com",
             messageType = messageType,
             titleTemplate = titleTemplate,
@@ -111,7 +110,6 @@ class PlaintextFallbackContentPropertyTest {
             val messageType = Arb.element("text", "markdown").bind()
             MatrixSetting(
                 homeserver = "https://matrix.example.com",
-                accessToken = "test-token",
                 roomId = "!room:example.com",
                 messageType = messageType,
                 titleTemplate = "", // blank → uses "信息驿站: {from}"

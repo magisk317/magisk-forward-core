@@ -32,6 +32,23 @@ class GithubVariantBehaviorTest {
     fun setUp() {
         server = MockWebServer()
         server.start()
+        // The token cache is process-wide; a leftover login from an earlier test
+        // would otherwise satisfy the next send without hitting this server.
+        MatrixUtils.invalidateCachedAuthToken()
+    }
+
+    /**
+     * The plaintext path carries no manual access token any more: MatrixUtils
+     * logs in with the configured username/password and reuses the returned
+     * token. Every send test therefore queues the login response first.
+     */
+    private fun enqueueLogin(token: String = "test-token") {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .body("""{"access_token":"$token","user_id":"@tester:example.com"}""")
+                .build()
+        )
     }
 
     @AfterEach
@@ -59,6 +76,7 @@ class GithubVariantBehaviorTest {
 
     @Test
     fun `plaintext send path sends m_room_message event type`() = runBlocking {
+        enqueueLogin()
         server.enqueue(
             MockResponse.Builder()
                 .code(200)
@@ -68,7 +86,8 @@ class GithubVariantBehaviorTest {
 
         val setting = MatrixSetting(
             homeserver = server.url("/").toString(),
-            accessToken = "test-token",
+            username = "tester",
+            password = "secret",
             roomId = "!test-room:example.com",
             messageType = "text",
         )
@@ -82,8 +101,9 @@ class GithubVariantBehaviorTest {
 
         MatrixUtils.sendMsg(setting, msgInfo)
 
-        assertEquals(1, server.requestCount)
+        assertEquals(2, server.requestCount)
 
+        server.takeRequest(1, TimeUnit.SECONDS)!! // login
         val request = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("PUT", request.method)
         val requestPath = request.url.encodedPath
@@ -98,7 +118,8 @@ class GithubVariantBehaviorTest {
     }
 
     @Test
-    fun `plaintext send makes exactly one request with no crypto endpoints`() = runBlocking {
+    fun `plaintext send makes exactly one send request with no crypto endpoints`() = runBlocking {
+        enqueueLogin()
         server.enqueue(
             MockResponse.Builder()
                 .code(200)
@@ -108,7 +129,8 @@ class GithubVariantBehaviorTest {
 
         val setting = MatrixSetting(
             homeserver = server.url("/").toString(),
-            accessToken = "test-token",
+            username = "tester",
+            password = "secret",
             roomId = "!encrypted-room:example.com",
             messageType = "text",
         )
@@ -122,10 +144,12 @@ class GithubVariantBehaviorTest {
 
         MatrixUtils.sendMsg(setting, msgInfo)
 
-        assertEquals(1, server.requestCount)
+        assertEquals(2, server.requestCount)
 
+        val login = server.takeRequest(1, TimeUnit.SECONDS)!!
         val request = server.takeRequest(1, TimeUnit.SECONDS)!!
-        val requestPath = request.url.encodedPath
+        assertTrue(login.url.encodedPath.endsWith("/_matrix/client/v3/login"))
+        assertTrue(request.url.encodedPath.contains("/send/m.room.message/"))
 
         val cryptoEndpoints = listOf(
             "/account/whoami",
@@ -136,15 +160,18 @@ class GithubVariantBehaviorTest {
             "/sendToDevice",
         )
         for (endpoint in cryptoEndpoints) {
-            assertFalse(
-                requestPath.contains(endpoint),
-                "github variant without plugin must NOT call crypto endpoint: $endpoint, but path was: $requestPath"
-            )
+            for (recorded in listOf(login, request)) {
+                assertFalse(
+                    recorded.url.encodedPath.contains(endpoint),
+                    "github variant without plugin must NOT call crypto endpoint: $endpoint, but path was: ${recorded.url.encodedPath}"
+                )
+            }
         }
     }
 
     @Test
     fun `plaintext send preserves message content without encryption`() = runBlocking {
+        enqueueLogin()
         server.enqueue(
             MockResponse.Builder()
                 .code(200)
@@ -154,7 +181,8 @@ class GithubVariantBehaviorTest {
 
         val setting = MatrixSetting(
             homeserver = server.url("/").toString(),
-            accessToken = "test-token",
+            username = "tester",
+            password = "secret",
             roomId = "!room:example.com",
             messageType = "text",
             titleTemplate = "Relay",
@@ -169,6 +197,7 @@ class GithubVariantBehaviorTest {
 
         MatrixUtils.sendMsg(setting, msgInfo)
 
+        server.takeRequest(1, TimeUnit.SECONDS)!! // login
         val request = server.takeRequest(1, TimeUnit.SECONDS)!!
         val body = request.body!!.utf8()
 
@@ -183,7 +212,8 @@ class GithubVariantBehaviorTest {
     }
 
     @Test
-    fun `plaintext send passes authorization header unchanged`() = runBlocking {
+    fun `plaintext send uses the login token in the authorization header`() = runBlocking {
+        enqueueLogin(token = "my-access-token-123")
         server.enqueue(
             MockResponse.Builder()
                 .code(200)
@@ -193,7 +223,8 @@ class GithubVariantBehaviorTest {
 
         val setting = MatrixSetting(
             homeserver = server.url("/").toString(),
-            accessToken = "my-access-token-123",
+            username = "tester",
+            password = "secret",
             roomId = "!room:example.com",
             messageType = "text",
         )
@@ -207,12 +238,14 @@ class GithubVariantBehaviorTest {
 
         MatrixUtils.sendMsg(setting, msgInfo)
 
+        server.takeRequest(1, TimeUnit.SECONDS)!! // login
         val request = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("Bearer my-access-token-123", request.headers["Authorization"])
     }
 
     @Test
     fun `plaintext send does not check room state even for encrypted rooms`() = runBlocking {
+        enqueueLogin()
         server.enqueue(
             MockResponse.Builder()
                 .code(200)
@@ -222,7 +255,8 @@ class GithubVariantBehaviorTest {
 
         val setting = MatrixSetting(
             homeserver = server.url("/").toString(),
-            accessToken = "test-token",
+            username = "tester",
+            password = "secret",
             roomId = "!encrypted-room:matrix.org",
             messageType = "text",
         )
@@ -236,8 +270,9 @@ class GithubVariantBehaviorTest {
 
         MatrixUtils.sendMsg(setting, msgInfo)
 
-        assertEquals(1, server.requestCount)
+        assertEquals(2, server.requestCount)
 
+        server.takeRequest(1, TimeUnit.SECONDS)!! // login
         val request = server.takeRequest(1, TimeUnit.SECONDS)!!
         assertEquals("PUT", request.method)
         assertTrue(request.url.encodedPath.contains("/send/m.room.message/"))
