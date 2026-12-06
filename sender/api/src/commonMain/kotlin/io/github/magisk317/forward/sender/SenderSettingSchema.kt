@@ -194,6 +194,13 @@ object SenderSettingSchemas {
             field("titleTemplate", aliases = arrayOf("w")),
         ),
         schema(
+            SenderType.WPUSH,
+            field("apiKey", SenderSettingFieldType.SECRET, requiredForEnable = true, aliases = arrayOf("o")),
+            field("channel", aliases = arrayOf("p"), defaultValue = "wechat"),
+            field("topicCode", aliases = arrayOf("q")),
+            field("titleTemplate", aliases = arrayOf("r")),
+        ),
+        schema(
             SenderType.GOTIFY,
             field("webServer", requiredForEnable = true, aliases = arrayOf("o")),
             field("title", aliases = arrayOf("p")),

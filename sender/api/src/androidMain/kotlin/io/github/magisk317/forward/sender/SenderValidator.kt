@@ -20,6 +20,7 @@ import io.github.magisk317.forward.sender.config.SocketSetting
 import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
+import io.github.magisk317.forward.sender.config.WpushSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
 import io.github.magisk317.forward.sender.config.YunhuSetting
@@ -98,6 +99,11 @@ object SenderValidator {
                     val setting = SenderSettingJson.decode(ServerchanSetting.serializer(), safeSender.jsonSetting)
                     runCatching { ServerchanKeyPolicy.buildRequestUrl(setting.sendKey) }
                         .fold(onSuccess = { ok() }, onFailure = { invalid(it.message ?: "Server酱 SendKey 格式无效") })
+                }
+
+                SenderType.WPUSH -> {
+                    val setting = SenderSettingJson.decode(WpushSetting.serializer(), safeSender.jsonSetting)
+                    if (setting.apiKey.isBlank()) invalid("WPUSH API Key 不能为空") else ok()
                 }
 
                 SenderType.TELEGRAM -> {

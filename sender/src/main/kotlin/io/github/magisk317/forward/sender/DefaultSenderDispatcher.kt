@@ -25,6 +25,7 @@ import io.github.magisk317.forward.sender.config.SocketSetting
 import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
+import io.github.magisk317.forward.sender.config.WpushSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
 import io.github.magisk317.forward.sender.config.YunhuSetting
@@ -142,6 +143,10 @@ class DefaultSenderDispatcher(private val context: Context) : SenderDispatcher {
                 )
                 SenderType.PUSHPLUS -> PushplusUtils.sendMsg(
                     SenderSettingJson.decode(PushplusSetting.serializer(), safeSender.jsonSetting),
+                    msgInfo,
+                )
+                SenderType.WPUSH -> WpushUtils.sendMsg(
+                    SenderSettingJson.decode(WpushSetting.serializer(), safeSender.jsonSetting),
                     msgInfo,
                 )
                 SenderType.TELEGRAM -> TelegramUtils.sendMsg(

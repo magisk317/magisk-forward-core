@@ -18,6 +18,7 @@ import io.github.magisk317.forward.sender.config.SocketSetting
 import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
+import io.github.magisk317.forward.sender.config.WpushSetting
 import io.github.magisk317.forward.sender.config.WechatClawBotSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
@@ -93,6 +94,12 @@ object SenderSettingSanitizer {
                 canonicalJson,
                 PushplusSetting.serializer(),
                 ::sanitizePushplusSetting,
+            )
+            SenderType.WPUSH -> sanitizeSettingJson(
+                parseJson,
+                canonicalJson,
+                WpushSetting.serializer(),
+                ::sanitizeWpushSetting,
             )
             SenderType.TELEGRAM -> sanitizeSettingJson(
                 parseJson,
@@ -417,6 +424,22 @@ object SenderSettingSanitizer {
             sendKey = repaired.string("sendKey"),
             channel = repaired.string("channel"),
             openid = repaired.string("openid"),
+        )
+    }
+
+    fun sanitizeWpushSetting(raw: WpushSetting?, rawJson: JsonObject? = null): WpushSetting {
+        val defaults = WpushSetting()
+        val setting = WpushSetting(
+            apiKey = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.apiKey, rawJson, "apiKey")),
+            channel = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.channel, rawJson, "channel")),
+            topicCode = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.topicCode, rawJson, "topicCode")),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+        )
+        val repaired = SenderSettingRepair.repairFields("apiKey" to setting.apiKey, "channel" to setting.channel, "topicCode" to setting.topicCode)
+        return setting.copy(
+            apiKey = repaired.string("apiKey"),
+            channel = repaired.string("channel").ifBlank { defaults.channel },
+            topicCode = repaired.string("topicCode"),
         )
     }
 
