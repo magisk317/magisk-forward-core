@@ -19,6 +19,7 @@ import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
 import io.github.magisk317.forward.sender.config.WpushSetting
+import io.github.magisk317.forward.sender.config.WxpusherSetting
 import io.github.magisk317.forward.sender.config.WechatClawBotSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
@@ -100,6 +101,12 @@ object SenderSettingSanitizer {
                 canonicalJson,
                 WpushSetting.serializer(),
                 ::sanitizeWpushSetting,
+            )
+            SenderType.WXPUSHER -> sanitizeSettingJson(
+                parseJson,
+                canonicalJson,
+                WxpusherSetting.serializer(),
+                ::sanitizeWxpusherSetting,
             )
             SenderType.TELEGRAM -> sanitizeSettingJson(
                 parseJson,
@@ -440,6 +447,27 @@ object SenderSettingSanitizer {
             apiKey = repaired.string("apiKey"),
             channel = repaired.string("channel").ifBlank { defaults.channel },
             topicCode = repaired.string("topicCode"),
+        )
+    }
+
+    fun sanitizeWxpusherSetting(raw: WxpusherSetting?, rawJson: JsonObject? = null): WxpusherSetting {
+        val defaults = WxpusherSetting()
+        val setting = WxpusherSetting(
+            appToken = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.appToken, rawJson, "appToken")),
+            uids = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.uids, rawJson, "uids")),
+            topicIds = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.topicIds, rawJson, "topicIds")),
+            spt = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.spt, rawJson, "spt")),
+            contentType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.contentType, rawJson, "contentType")),
+            summary = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.summary, rawJson, "summary")),
+            titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+        )
+        val repaired = SenderSettingRepair.repairFields(
+            "appToken" to setting.appToken, "uids" to setting.uids, "topicIds" to setting.topicIds,
+            "spt" to setting.spt, "contentType" to setting.contentType,
+        )
+        return setting.copy(
+            appToken = repaired.string("appToken"), uids = repaired.string("uids"), topicIds = repaired.string("topicIds"),
+            spt = repaired.string("spt"), contentType = repaired.string("contentType").ifBlank { defaults.contentType },
         )
     }
 

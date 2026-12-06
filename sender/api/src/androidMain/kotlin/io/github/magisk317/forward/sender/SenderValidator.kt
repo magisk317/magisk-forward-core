@@ -21,6 +21,7 @@ import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
 import io.github.magisk317.forward.sender.config.WpushSetting
+import io.github.magisk317.forward.sender.config.WxpusherSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
 import io.github.magisk317.forward.sender.config.YunhuSetting
@@ -104,6 +105,18 @@ object SenderValidator {
                 SenderType.WPUSH -> {
                     val setting = SenderSettingJson.decode(WpushSetting.serializer(), safeSender.jsonSetting)
                     if (setting.apiKey.isBlank()) invalid("WPUSH API Key 不能为空") else ok()
+                }
+
+                SenderType.WXPUSHER -> {
+                    val setting = SenderSettingJson.decode(WxpusherSetting.serializer(), safeSender.jsonSetting)
+                    val simple = setting.spt.isNotBlank()
+                    val standard = setting.appToken.isNotBlank()
+                    when {
+                        simple == standard -> invalid("WxPusher 必须选择 SPT 简易模式或 AppToken 标准模式")
+                        !simple && setting.uids.isBlank() && setting.topicIds.isBlank() -> invalid("WxPusher 标准模式至少需要 UID 或主题 ID")
+                        setting.contentType.toIntOrNull() !in 1..3 -> invalid("WxPusher contentType 仅支持 1、2、3")
+                        else -> ok()
+                    }
                 }
 
                 SenderType.TELEGRAM -> {

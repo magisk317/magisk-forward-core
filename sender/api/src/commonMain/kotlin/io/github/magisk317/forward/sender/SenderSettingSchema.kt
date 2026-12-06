@@ -201,6 +201,16 @@ object SenderSettingSchemas {
             field("titleTemplate", aliases = arrayOf("r")),
         ),
         schema(
+            SenderType.WXPUSHER,
+            field("appToken", SenderSettingFieldType.SECRET, aliases = arrayOf("o")),
+            field("uids", aliases = arrayOf("p")),
+            field("topicIds", aliases = arrayOf("q")),
+            field("spt", SenderSettingFieldType.SECRET, aliases = arrayOf("r")),
+            field("contentType", aliases = arrayOf("s"), defaultValue = "1", options = arrayOf("1", "2", "3")),
+            field("summary", aliases = arrayOf("t")),
+            field("titleTemplate", aliases = arrayOf("u")),
+        ),
+        schema(
             SenderType.GOTIFY,
             field("webServer", requiredForEnable = true, aliases = arrayOf("o")),
             field("title", aliases = arrayOf("p")),
