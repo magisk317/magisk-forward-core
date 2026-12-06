@@ -19,12 +19,7 @@ object ServerchanUtils {
             val title = SenderTemplateRenderer.renderTitle(setting.titleTemplate, msgInfo)
             val content = msgInfo.content
 
-            val match = Regex("^sctp(\\d+)t", RegexOption.IGNORE_CASE).find(setting.sendKey)
-            val url = if (match != null) {
-                "https://${match.groupValues[1]}.push.ft07.com/send/${setting.sendKey}.send"
-            } else {
-                "https://sctapi.ftqq.com/${setting.sendKey}.send"
-            }
+            val url = ServerchanKeyPolicy.buildRequestUrl(setting.sendKey)
 
             val formBuilder = FormBody.Builder()
                 .add("title", title)

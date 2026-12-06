@@ -96,7 +96,8 @@ object SenderValidator {
 
                 SenderType.SERVERCHAN -> {
                     val setting = SenderSettingJson.decode(ServerchanSetting.serializer(), safeSender.jsonSetting)
-                    if (setting.sendKey.isBlank()) invalid("Server酱 SendKey 不能为空") else ok()
+                    runCatching { ServerchanKeyPolicy.buildRequestUrl(setting.sendKey) }
+                        .fold(onSuccess = { ok() }, onFailure = { invalid(it.message ?: "Server酱 SendKey 格式无效") })
                 }
 
                 SenderType.TELEGRAM -> {
