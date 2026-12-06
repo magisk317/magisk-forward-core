@@ -19,6 +19,7 @@ import io.github.magisk317.forward.sender.config.SocketSetting
 import io.github.magisk317.forward.sender.config.TelegramSetting
 import io.github.magisk317.forward.sender.config.UrlSchemeSetting
 import io.github.magisk317.forward.sender.config.WebhookSetting
+import io.github.magisk317.forward.sender.config.WxpusherSetting
 import io.github.magisk317.forward.sender.config.WeworkAgentSetting
 import io.github.magisk317.forward.sender.config.WeworkRobotSetting
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -96,6 +97,17 @@ class SenderSettingDraftsTest {
         assertEquals("text", matrix.string("messageType"))
         assertEquals("DIRECT", matrix.string("proxyType"))
         assertEquals("""{"homeserver":"https://matrix.org","messageType":"text","proxyType":"DIRECT"}""", matrix.toJson())
+    }
+
+    @Test
+    fun sanitizeWxpusherSetting_preservesChannelRegexFromJson() {
+        val setting = SenderSettingSanitizer.sanitizeWxpusherSetting(
+            raw = SenderSettingJson.decode<WxpusherSetting>(
+                """{"appToken":"token","uids":"UID","channelRegex":"code=(\\d+)===OTP:$1"}""",
+            ),
+        )
+
+        assertEquals("code=(\\d+)===OTP:$1", setting.channelRegex)
     }
 
     @Test

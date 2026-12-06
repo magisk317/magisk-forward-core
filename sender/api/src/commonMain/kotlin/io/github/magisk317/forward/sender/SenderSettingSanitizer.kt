@@ -461,6 +461,9 @@ object SenderSettingSanitizer {
             contentType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.contentType, rawJson, "contentType")),
             summary = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.summary, rawJson, "summary")),
             titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
+            channelRegex = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.channelRegex, rawJson, "channelRegex"),
+            ),
         )
         val repaired = SenderSettingRepair.repairFields(
             "appToken" to setting.appToken, "uids" to setting.uids, "topicIds" to setting.topicIds,

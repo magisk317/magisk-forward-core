@@ -16,6 +16,14 @@ class ChannelContentTransformTest {
     }
 
     @Test
+    fun wxpusherTopicIds_rejectInvalidTokens() {
+        assertEquals(listOf(1L, 2L), WxpusherTargetPolicy.topicIds("1, 2"))
+        assertThrows(IllegalArgumentException::class.java) {
+            WxpusherTargetPolicy.topicIds("1,not-a-number")
+        }
+    }
+
+    @Test
     fun emptyAndWhitespaceRules_areIgnored() {
         assertEquals("code 123456", ChannelContentTransform.apply("code 123456", "\n  \n"))
     }

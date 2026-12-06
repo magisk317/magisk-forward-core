@@ -19,8 +19,8 @@ object WxpusherUtils {
         SenderTelemetry.trace(senderType = "wxpusher", stage = "wxpusher_send") {
             val simple = setting.spt.trim()
             val appToken = setting.appToken.trim()
-            val uids = csv(setting.uids)
-            val topicIds = csv(setting.topicIds)
+            val uids = WxpusherTargetPolicy.csv(setting.uids)
+            val topicIds = WxpusherTargetPolicy.topicIds(setting.topicIds)
             require((simple.isNotEmpty()) xor (appToken.isNotEmpty())) {
                 "WxPusher 必须在 SPT 简易模式或 AppToken 标准模式中选择一种"
             }
@@ -39,7 +39,7 @@ object WxpusherUtils {
                 } else {
                     put("appToken", appToken)
                     put("uids", buildJsonArray { uids.forEach { add(JsonPrimitive(it)) } })
-                    put("topicIds", buildJsonArray { topicIds.mapNotNull(String::toLongOrNull).forEach { add(JsonPrimitive(it)) } })
+                    put("topicIds", buildJsonArray { topicIds.forEach { add(JsonPrimitive(it)) } })
                 }
                 put("content", transformedInfo.content)
                 put("summary", summary)
@@ -59,5 +59,4 @@ object WxpusherUtils {
         }
     }
 
-    private fun csv(value: String): List<String> = value.split(',', '\n', ';').map(String::trim).filter(String::isNotEmpty)
 }

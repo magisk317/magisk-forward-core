@@ -111,9 +111,13 @@ object SenderValidator {
                     val setting = SenderSettingJson.decode(WxpusherSetting.serializer(), safeSender.jsonSetting)
                     val simple = setting.spt.isNotBlank()
                     val standard = setting.appToken.isNotBlank()
+                    val topicIdsResult = runCatching { WxpusherTargetPolicy.topicIds(setting.topicIds) }
                     when {
                         simple == standard -> invalid("WxPusher 必须选择 SPT 简易模式或 AppToken 标准模式")
                         !simple && setting.uids.isBlank() && setting.topicIds.isBlank() -> invalid("WxPusher 标准模式至少需要 UID 或主题 ID")
+                        !simple && topicIdsResult.isFailure -> invalid(
+                            topicIdsResult.exceptionOrNull()?.message ?: "WxPusher 主题 ID 无效",
+                        )
                         setting.contentType.toIntOrNull() !in 1..3 -> invalid("WxPusher contentType 仅支持 1、2、3")
                         else -> ok()
                     }
