@@ -27,6 +27,7 @@ class SenderSettingSchemasTest {
             SenderType.FEISHU,
             SenderType.PUSHPLUS,
             SenderType.WPUSH,
+            SenderType.WXPUSHER,
             SenderType.GOTIFY,
             SenderType.DINGTALK_INNER_ROBOT,
             SenderType.FEISHU_APP,
