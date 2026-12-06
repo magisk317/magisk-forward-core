@@ -30,8 +30,9 @@ object WxpusherUtils {
             val contentType = setting.contentType.trim().ifBlank { "1" }.toIntOrNull()
                 ?.takeIf { it in 1..3 }
                 ?: throw IllegalArgumentException("WxPusher contentType 仅支持 1、2、3")
-            val title = SenderTemplateRenderer.renderTitle(setting.titleTemplate, msgInfo)
-            val summary = setting.summary.trim().ifBlank { title }
+            val transformedInfo = msgInfo.copy(content = ChannelContentTransform.apply(msgInfo.content, setting.channelRegex))
+            val title = SenderTemplateRenderer.renderTitle(setting.titleTemplate, transformedInfo)
+            val summary = ChannelContentTransform.apply(setting.summary.trim().ifBlank { title }, setting.channelRegex)
             val request = buildJsonObject {
                 if (simple.isNotEmpty()) {
                     put("spt", simple)
@@ -40,7 +41,7 @@ object WxpusherUtils {
                     put("uids", buildJsonArray { uids.forEach { add(JsonPrimitive(it)) } })
                     put("topicIds", buildJsonArray { topicIds.mapNotNull(String::toLongOrNull).forEach { add(JsonPrimitive(it)) } })
                 }
-                put("content", msgInfo.content)
+                put("content", transformedInfo.content)
                 put("summary", summary)
                 put("contentType", contentType)
             }

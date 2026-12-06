@@ -342,6 +342,7 @@ object SenderSettingSanitizer {
             clientCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCert, rawJson, "clientCert")),
             clientCertPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
             caCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.caCert, rawJson, "caCert")),
+            channelRegex = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.channelRegex, rawJson, "channelRegex")),
         )
         return SenderSettingRepair.repairWebhookSetting(setting)
     }
@@ -468,6 +469,7 @@ object SenderSettingSanitizer {
         return setting.copy(
             appToken = repaired.string("appToken"), uids = repaired.string("uids"), topicIds = repaired.string("topicIds"),
             spt = repaired.string("spt"), contentType = repaired.string("contentType").ifBlank { defaults.contentType },
+            channelRegex = setting.channelRegex,
         )
     }
 

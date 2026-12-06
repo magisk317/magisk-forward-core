@@ -11,4 +11,5 @@ data class WxpusherSetting(
     val contentType: String = "1",
     val summary: String = "",
     val titleTemplate: String = "",
+    val channelRegex: String = "",
 )

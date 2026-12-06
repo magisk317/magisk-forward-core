@@ -59,7 +59,8 @@ object WebhookUtils {
         val client = buildClient(safeSetting)
         var requestUrl: String = safeSetting.webServer
         val from: String = msgInfo.from
-        val content: String = msgInfo.content
+        val transformedInfo = msgInfo.copy(content = ChannelContentTransform.apply(msgInfo.content, safeSetting.channelRegex))
+        val content: String = transformedInfo.content
         val timestamp = System.currentTimeMillis()
         val method = safeSetting.method.ifBlank { "POST" }.uppercase(Locale.ROOT)
         fun t(message: String): String = if (traceId.isNullOrBlank()) message else "[trace=$traceId] $message"
@@ -120,7 +121,7 @@ object WebhookUtils {
                 .format(Date(msgInfo.date.toEpochMilliseconds()))
             val replaced = SenderTemplateRenderer.render(
                 raw = raw,
-                msgInfo = msgInfo,
+                msgInfo = transformedInfo,
                 timestamp = timestamp,
                 receiveTime = receiveTime,
                 valueTransform = { value -> jsonIfNeeded(encodeIfNeeded(value)) },

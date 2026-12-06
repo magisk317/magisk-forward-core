@@ -23,5 +23,6 @@ data class WebhookSetting(
     val clientCert: String = "",
     val clientCertPassword: String = "",
     val caCert: String = "",
+    val channelRegex: String = "",
 ) {
 }

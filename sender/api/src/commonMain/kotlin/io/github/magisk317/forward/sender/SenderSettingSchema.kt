@@ -115,6 +115,7 @@ object SenderSettingSchemas {
             field("clientCert", SenderSettingFieldType.TEXT),
             field("clientCertPassword", SenderSettingFieldType.SECRET),
             field("caCert", SenderSettingFieldType.TEXT),
+            field("channelRegex", SenderSettingFieldType.TEXT),
         ),
         schema(
             SenderType.WEWORK_ROBOT,
@@ -209,6 +210,7 @@ object SenderSettingSchemas {
             field("contentType", aliases = arrayOf("s"), defaultValue = "1", options = arrayOf("1", "2", "3")),
             field("summary", aliases = arrayOf("t")),
             field("titleTemplate", aliases = arrayOf("u")),
+            field("channelRegex", SenderSettingFieldType.TEXT),
         ),
         schema(
             SenderType.GOTIFY,
