@@ -399,6 +399,22 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
         SLog.i(TAG, "E2EE plugin re-activated through the resident loader (sdk=${resident.sdkVersion})")
     }
 
+    /**
+     * Resolves the plugin entry class, falling back to the legacy package of
+     * plugins published before the forwarding domain rename. A plugin that ships
+     * neither spelling is broken, so the miss is reported with every name tried.
+     */
+    private fun loadEntryClass(loader: DexClassLoader): Class<*> =
+        PLUGIN_ENTRY_CLASSES.firstNotNullOfOrNull { name ->
+            try {
+                loader.loadClass(name)
+            } catch (_: ClassNotFoundException) {
+                null
+            }
+        } ?: throw ClassNotFoundException(
+            "Plugin entry class not found; tried ${PLUGIN_ENTRY_CLASSES.joinToString()}",
+        )
+
     private fun loadPlugin(context: Context, apk: File) {
         val optimizedDir = File(context.codeCacheDir, OPTIMIZED_DIR).apply { mkdirs() }
         // ART refuses to open a writable file as dex ("Writable dex file ... is
@@ -428,7 +444,7 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
         // the pre-load instances instead of a plain null check.
         val senderBefore = MatrixE2eeSenderProvider.getOrNull()
         val verificationBefore = MatrixE2eeVerificationProvider.getOrNull()
-        val entryClass = loader.loadClass(PLUGIN_ENTRY_CLASS)
+        val entryClass = loadEntryClass(loader)
         val installEntry = entryClass.getMethod("install", Context::class.java)
         // Cache the resident loader before invoking the entry: if the entry
         // throws, this class loader and the native libraries it just opened are
@@ -554,8 +570,16 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
 
         private const val PLUGIN_APK_NAME = "plugin.apk"
         private const val PLUGIN_MANIFEST_ASSET = "assets/plugin-manifest.json"
-        private const val PLUGIN_ENTRY_CLASS =
-            "io.github.magisk317.forward.matrix.e2ee.plugin.PluginEntry"
+        /**
+         * Candidate entry class names, current spelling first. The forwarding
+         * domain package rename (2026-10-29) moved the entry to `...forward...`,
+         * but every plugin APK published before it still ships `...relay...`, and
+         * published artifacts are immutable, so both spellings must resolve.
+         */
+        internal val PLUGIN_ENTRY_CLASSES = listOf(
+            "io.github.magisk317.forward.matrix.e2ee.plugin.PluginEntry",
+            "io.github.magisk317.relay.matrix.e2ee.plugin.PluginEntry",
+        )
 
         /** Extracted native libraries, used as the DexClassLoader librarySearchPath. */
         private const val LIB_DIR = "e2ee-plugin-lib"
