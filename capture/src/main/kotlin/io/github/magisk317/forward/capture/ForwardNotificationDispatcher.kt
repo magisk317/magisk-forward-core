@@ -201,6 +201,7 @@ class ForwardNotificationDispatcher(
     }
 
 
+    @SuppressLint("MissingPermission")
     private fun sendOrderedBroadcastWithIdentity(
         systemContext: Context,
         sendIntent: Intent,
@@ -270,6 +271,7 @@ class ForwardNotificationDispatcher(
         )
     }
 
+    @SuppressLint("MissingPermission")
     private fun sendBroadcastWithIdentity(
         systemContext: Context,
         sendIntent: Intent,
