@@ -202,6 +202,12 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
             if (failure == null) {
                 currentState = E2eeModuleStatus.AVAILABLE
                 SLog.i(TAG, "Cached E2EE plugin loaded (sdk=$expected)")
+            } else if (failure is EntryClassNotFound) {
+                // Not a corrupt download: the APK verified and its libraries load,
+                // only the entry class is out of reach. Deleting it would just make
+                // the next install fetch the very same APK again, so keep the cache
+                // and let the install path report the mismatch.
+                SLog.w(TAG, "Cached E2EE plugin kept; ${failure.message}")
             } else {
                 // A stale/corrupt cache must not wedge startup; drop it so the
                 // next requestInstall starts from a clean download.
@@ -400,6 +406,14 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
     }
 
     /**
+     * The plugin APK ships none of the known entry class spellings. This is a
+     * host/plugin contract mismatch, not a corrupt download: the bytes verify and
+     * the native libraries load, only the entry point is out of reach.
+     */
+    private class EntryClassNotFound(tried: List<String>) :
+        ClassNotFoundException("Plugin entry class not found; tried ${tried.joinToString()}")
+
+    /**
      * Resolves the plugin entry class, falling back to the legacy package of
      * plugins published before the forwarding domain rename. A plugin that ships
      * neither spelling is broken, so the miss is reported with every name tried.
@@ -411,9 +425,7 @@ internal class E2eePluginLoader(private val repository: E2eePluginRepository) {
             } catch (_: ClassNotFoundException) {
                 null
             }
-        } ?: throw ClassNotFoundException(
-            "Plugin entry class not found; tried ${PLUGIN_ENTRY_CLASSES.joinToString()}",
-        )
+        } ?: throw EntryClassNotFound(PLUGIN_ENTRY_CLASSES)
 
     private fun loadPlugin(context: Context, apk: File) {
         val optimizedDir = File(context.codeCacheDir, OPTIMIZED_DIR).apply { mkdirs() }
