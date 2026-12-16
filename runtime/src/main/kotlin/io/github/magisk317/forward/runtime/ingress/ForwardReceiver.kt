@@ -49,6 +49,7 @@ open class ForwardReceiver : BroadcastReceiver() {
                         "process" to "main",
                         "reason" to reason,
                         "event_id_present" to eventId.isNotBlank().toString(),
+                        "event_id" to eventId,
                     ),
                     statusOk = ok || code != RESULT_DISPATCH_FAILED,
                 )
@@ -78,6 +79,7 @@ open class ForwardReceiver : BroadcastReceiver() {
                     return@runCatching
                 }
 
+                eventId = intent.getStringExtra(ForwardBroadcastContract.EXTRA_EVENT_ID).orEmpty()
                 val receivedToken = intent.getStringExtra(ForwardBroadcastContract.EXTRA_IPC_TOKEN)
                 val expectedToken = env.expectedIpcToken()
                 if (!IpcTokenMatcher.matches(expectedToken, receivedToken)) {
@@ -104,7 +106,7 @@ open class ForwardReceiver : BroadcastReceiver() {
                     markResult(RESULT_REJECT_PAYLOAD, payloadRejection)
                     return@runCatching
                 }
-                eventId = rawPayload.eventId
+                eventId = rawPayload.eventId.ifBlank { eventId }
                 traceId = buildTraceId(eventId, rawPayload.packageName)
                 val originalMsgTypeStr = rawPayload.msgType
                 val forwardSource = rawPayload.forwardSource
