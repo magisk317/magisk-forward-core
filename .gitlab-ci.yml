@@ -31,4 +31,4 @@ stages:
 sync:github:
   extends: .magisk_github_sync
   variables:
-    MAGISK_GITHUB_MIRROR_REPOSITORY: "magisk317/magisk-forward-core"
+    MAGISK_GITHUB_MIRROR_REPOSITORY: "magisk317/smscode-core"
