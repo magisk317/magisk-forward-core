@@ -4,6 +4,7 @@ import io.github.magisk317.forward.contract.json.RelayJson
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 
 object SenderWireJson {
     inline fun <reified T> decode(raw: String): T {
@@ -13,6 +14,10 @@ object SenderWireJson {
     inline fun <reified T> decodeOrNull(raw: String): T? {
         if (raw.isBlank()) return null
         return runCatching { decode<T>(raw) }.getOrNull()
+    }
+
+    inline fun <reified T> decodeElement(element: JsonElement): T {
+        return RelayJson.format.decodeFromJsonElement(element)
     }
 
     fun encode(element: JsonElement): String {

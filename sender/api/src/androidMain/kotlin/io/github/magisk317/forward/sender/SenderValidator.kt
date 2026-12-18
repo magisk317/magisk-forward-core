@@ -118,6 +118,10 @@ object SenderValidator {
                         !simple && topicIdsResult.isFailure -> invalid(
                             topicIdsResult.exceptionOrNull()?.message ?: "WxPusher 主题 ID 无效",
                         )
+                        !simple && (
+                            WxpusherTargetPolicy.csv(setting.uids).size > WxpusherTargetPolicy.MAX_UIDS ||
+                            (topicIdsResult.getOrNull()?.size ?: 0) > WxpusherTargetPolicy.MAX_TOPIC_IDS
+                        ) -> invalid("WxPusher 单次最多 2000 个 UID、5 个主题 ID")
                         setting.contentType.toIntOrNull() !in 1..3 -> invalid("WxPusher contentType 仅支持 1、2、3")
                         else -> ok()
                     }

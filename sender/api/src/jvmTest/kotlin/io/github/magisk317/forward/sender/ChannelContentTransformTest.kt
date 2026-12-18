@@ -24,6 +24,42 @@ class ChannelContentTransformTest {
     }
 
     @Test
+    fun wxpusherTopicIds_splitFullWidthAndDeduplicate() {
+        assertEquals(listOf(1L, 2L), WxpusherTargetPolicy.topicIds("1；2，1"))
+    }
+
+    @Test
+    fun wxpusherCsv_splitsFullWidthAndWhitespaceAndDeduplicates() {
+        assertEquals(
+            listOf("UID_a", "UID_b"),
+            WxpusherTargetPolicy.csv("UID_a，UID_b；UID_a\n UID_b \t UID_a"),
+        )
+    }
+
+    @Test
+    fun wxpusherLimits_rejectOversizedRecipientLists() {
+        assertThrows(IllegalArgumentException::class.java) {
+            WxpusherTargetPolicy.requireWithinLimits(uidCount = WxpusherTargetPolicy.MAX_UIDS + 1, topicIdCount = 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WxpusherTargetPolicy.requireWithinLimits(uidCount = 0, topicIdCount = WxpusherTargetPolicy.MAX_TOPIC_IDS + 1)
+        }
+        WxpusherTargetPolicy.requireWithinLimits(
+            uidCount = WxpusherTargetPolicy.MAX_UIDS,
+            topicIdCount = WxpusherTargetPolicy.MAX_TOPIC_IDS,
+        )
+    }
+
+    @Test
+    fun wxpusherSummary_isTruncatedToApiLimit() {
+        assertEquals(
+            WxpusherTargetPolicy.MAX_SUMMARY_CHARS,
+            WxpusherTargetPolicy.truncateSummary("摘".repeat(WxpusherTargetPolicy.MAX_SUMMARY_CHARS + 50)).length,
+        )
+        assertEquals("短摘要", WxpusherTargetPolicy.truncateSummary("短摘要"))
+    }
+
+    @Test
     fun emptyAndWhitespaceRules_areIgnored() {
         assertEquals("code 123456", ChannelContentTransform.apply("code 123456", "\n  \n"))
     }
