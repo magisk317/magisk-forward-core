@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 @Serializable
@@ -98,7 +98,7 @@ object SenderActiveScheduleEvaluator {
     fun isAllowed(
         schedule: SenderActiveSchedule?,
         messageType: MessageType,
-        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
     ): Boolean {
         val safeSchedule = sanitize(schedule)
         val rule = when (messageType) {
@@ -114,7 +114,7 @@ object SenderActiveScheduleEvaluator {
 
     fun isRuleAllowed(
         rule: SenderActiveScheduleRule,
-        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
     ): Boolean {
         if (!rule.enabled) return true
         val matched = matchesAnyRange(rule, now)

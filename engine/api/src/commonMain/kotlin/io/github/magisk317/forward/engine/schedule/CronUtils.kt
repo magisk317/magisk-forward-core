@@ -3,7 +3,7 @@ package io.github.magisk317.forward.engine.schedule
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 data class SimpleWeeklySchedule(
@@ -32,7 +32,7 @@ object CronUtils {
     fun getNextRunTime(cron: String, fromTime: Long = Clock.System.now().toEpochMilliseconds()): Long {
         val expression = parseCronExpression(cron)
 
-        val zone = TimeZone.currentSystemDefault()
+        val zone = TimeZoneContext.System.currentTimeZone()
         var t = ((fromTime / 60_000L) + 1) * 60_000L
 
         repeat(MAX_LOOKAHEAD_MINUTES) {

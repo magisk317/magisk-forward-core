@@ -4,7 +4,7 @@ import io.github.magisk317.forward.contract.model.ForwardSilentPeriodConfig
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 object ForwardSilentPeriodEvaluator {
@@ -30,7 +30,7 @@ object ForwardSilentPeriodEvaluator {
 
     fun isMuted(
         config: ForwardSilentPeriodConfig,
-        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
     ): Boolean {
         val safeConfig = sanitize(config)
         if (!safeConfig.enabled) return false

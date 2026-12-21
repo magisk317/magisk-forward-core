@@ -8,11 +8,11 @@ import io.github.magisk317.forward.engine.sender.SenderActiveScheduleEvaluator
 import io.github.magisk317.forward.engine.sender.SenderType
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 class SenderSelector(
-    private val nowProvider: () -> LocalDateTime = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()) },
+    private val nowProvider: () -> LocalDateTime = { Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()) },
 ) {
     fun selectBaseSenders(
         enabledSenders: List<Sender>,

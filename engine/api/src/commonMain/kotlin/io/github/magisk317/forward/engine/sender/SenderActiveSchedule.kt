@@ -9,7 +9,7 @@ import io.github.magisk317.forward.contract.model.SenderActiveScheduleRule as Co
 import io.github.magisk317.forward.contract.model.SenderActiveScheduleSummary as ContractSenderActiveScheduleSummary
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 typealias SenderActiveSchedule = ContractSenderActiveSchedule
@@ -42,14 +42,14 @@ object SenderActiveScheduleEvaluator {
     fun isAllowed(
         schedule: SenderActiveSchedule?,
         messageType: MessageType,
-        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
     ): Boolean {
         return ContractSenderActiveScheduleEvaluator.isAllowed(schedule, messageType, now)
     }
 
     fun isRuleAllowed(
         rule: SenderActiveScheduleRule,
-        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+        now: LocalDateTime = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
     ): Boolean {
         return ContractSenderActiveScheduleEvaluator.isRuleAllowed(rule, now)
     }
