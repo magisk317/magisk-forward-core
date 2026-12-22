@@ -483,6 +483,8 @@ object MmsNotificationPduParser {
             4 -> "ISO-8859-1"
             17 -> "Shift_JIS"
             106 -> "UTF-8"
+            113 -> "GBK"
+            114 -> "GB18030"
             1013 -> "UTF-16BE"
             1014 -> "UTF-16LE"
             1015 -> "UTF-16"
