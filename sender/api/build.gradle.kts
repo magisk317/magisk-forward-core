@@ -23,7 +23,7 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
-            implementation(project(":magisk-xposed-kit:logging"))
+            implementation("io.github.magisk317.kit:xposed-logging:1.0.1")
             implementation(libs.androidx.core.ktx)
         }
     }

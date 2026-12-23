@@ -23,7 +23,7 @@ kotlin {
     implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
-    implementation(project(":magisk-xposed-kit:runtime"))
+    implementation("io.github.magisk317.kit:xposed-runtime:1.0.1")
             implementation(libs.androidx.core.ktx)
         }
     }

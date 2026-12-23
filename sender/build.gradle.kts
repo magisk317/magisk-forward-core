@@ -35,13 +35,13 @@ android {
 }
 
 dependencies {
-    api(project(":magisk-xposed-kit:logging"))
+    api("io.github.magisk317.kit:xposed-logging:1.0.1")
     implementation(project(":magisk-forward-core:sender:api"))
     implementation(project(":magisk-forward-core:security"))
     implementation(project(":magisk-forward-core:contract"))
     implementation(project(":magisk-forward-core:engine:api"))
     implementation(project(":magisk-forward-core:net"))
-    implementation(project(":magisk-xposed-kit:contract"))
+    implementation("io.github.magisk317.kit:xposed-contract:1.0.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
