@@ -253,14 +253,20 @@ object SenderSettingSanitizer {
             toEmail = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.toEmail, rawJson, "toEmail")),
             keystore = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.keystore, rawJson, "keystore")),
             password = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.password, rawJson, "password")),
-            encryptionProtocol = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.encryptionProtocol, rawJson, "encryptionProtocol"))
+            encryptionProtocol = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.encryptionProtocol, rawJson, "encryptionProtocol"),
+            )
+
                 .ifBlank { defaults.encryptionProtocol },
             fromEmailAlias = alias,
             authMethod = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.authMethod, rawJson, "authMethod"))
                 .ifBlank { defaults.authMethod },
             oauth2ClientId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.oauth2ClientId, rawJson, "oauth2ClientId")),
             oauth2TenantId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.oauth2TenantId, rawJson, "oauth2TenantId")),
-            oauth2CredentialId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.oauth2CredentialId, rawJson, "oauth2CredentialId")),
+            oauth2CredentialId = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.oauth2CredentialId, rawJson, "oauth2CredentialId"),
+            ),
+
         )
         val repaired = SenderSettingRepair.repairFields(
             "authEmail" to setting.authEmail,
@@ -340,7 +346,10 @@ object SenderSettingSanitizer {
             proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
             proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
             clientCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCert, rawJson, "clientCert")),
-            clientCertPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
+            clientCertPassword = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword"),
+            ),
+
             caCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.caCert, rawJson, "caCert")),
             channelRegex = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.channelRegex, rawJson, "channelRegex")),
         )
@@ -532,8 +541,14 @@ object SenderSettingSanitizer {
         val setting = YunhuSetting(
             token = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.token, rawJson, "token")),
             recvId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.recvId, rawJson, "recvId")),
-            recvType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.recvType, rawJson, "recvType")).ifBlank { defaults.recvType },
-            contentType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.contentType, rawJson, "contentType")).ifBlank { defaults.contentType },
+            recvType = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.recvType, rawJson, "recvType"),
+            ).ifBlank { defaults.recvType },
+
+            contentType = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.contentType, rawJson, "contentType"),
+            ).ifBlank { defaults.contentType },
+
             titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
         )
         val repaired = SenderSettingRepair.repairFields(
@@ -593,9 +608,15 @@ object SenderSettingSanitizer {
     fun sanitizeMatrixSetting(raw: MatrixSetting?, rawJson: JsonObject? = null): MatrixSetting {
         val defaults = MatrixSetting()
         val setting = MatrixSetting(
-            homeserver = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.homeserver, rawJson, "homeserver")).ifBlank { defaults.homeserver },
+            homeserver = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.homeserver, rawJson, "homeserver"),
+            ).ifBlank { defaults.homeserver },
+
             roomId = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.roomId, rawJson, "roomId")),
-            messageType = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.messageType, rawJson, "messageType")).ifBlank { defaults.messageType },
+            messageType = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.messageType, rawJson, "messageType"),
+            ).ifBlank { defaults.messageType },
+
             titleTemplate = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.titleTemplate, rawJson, "titleTemplate")),
             username = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.username, rawJson, "username")),
             password = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.password, rawJson, "password")),
@@ -664,7 +685,10 @@ object SenderSettingSanitizer {
             ),
             proxyUsername = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyUsername, rawJson, "proxyUsername")),
             proxyPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.proxyPassword, rawJson, "proxyPassword")),
-            parseMode = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.parseMode, rawJson, "parseMode")).ifBlank { defaults.parseMode },
+            parseMode = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.parseMode, rawJson, "parseMode"),
+            ).ifBlank { defaults.parseMode },
+
         )
         return SenderSettingRepair.repairTelegramSetting(setting)
     }
@@ -727,10 +751,16 @@ object SenderSettingSanitizer {
             topic = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.topic, rawJson, "topic")),
             token = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.token, rawJson, "token")),
             title = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.title, rawJson, "title")),
-            priority = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.priority, rawJson, "priority")).ifBlank { defaults.priority },
+            priority = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.priority, rawJson, "priority"),
+            ).ifBlank { defaults.priority },
+
             tags = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.tags, rawJson, "tags")),
             clientCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCert, rawJson, "clientCert")),
-            clientCertPassword = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword")),
+            clientCertPassword = SenderSettingFieldRules.safeString(
+                SenderSettingFieldRules.resolveValue(raw?.clientCertPassword, rawJson, "clientCertPassword"),
+            ),
+
             caCert = SenderSettingFieldRules.safeString(SenderSettingFieldRules.resolveValue(raw?.caCert, rawJson, "caCert")),
         )
         val repaired = SenderSettingRepair.repairFields(

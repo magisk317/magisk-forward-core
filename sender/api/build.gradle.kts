@@ -4,6 +4,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     id(libs.plugins.kotlin.parcelize.get().pluginId)
 }
+// Dual-shape project coordinates: standalone (this repository's own build)
+// includes the kit modules at flat paths (:engine-api and :sender-api keep
+// the api modules' artifact names unique, see settings); host inclusion
+// nests them under :magisk-forward-core. Returns the path string; call it as
+// project(kitPath(...)) so the dependency stays a coordinate, not a Project
+// object (Project-notation is a Gradle 10 removal).
+fun kitPath(flat: String, nested: String = flat) =
+    if (rootProject.name == "magisk-forward-core") ":$flat" else ":magisk-forward-core:$nested"
 
 kotlin {
     jvm()
@@ -17,8 +25,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(project(":magisk-forward-core:contract"))
-            api(project(":magisk-forward-core:engine:api"))
+            api(project(kitPath("contract")))
+            api(project(kitPath("engine-api", "engine:api")))
             api(libs.kotlinx.serialization.json)
             api(libs.kotlinx.coroutines.core)
         }
@@ -32,4 +40,10 @@ kotlin {
 dependencies {
     add("jvmTestImplementation", libs.junit.jupiter)
     add("jvmTestRuntimeOnly", libs.junit.platform.launcher)
+}
+
+// Standalone publication (see the root build): a host include must not get
+// kit publications injected into its own project graph.
+if (rootProject.name == "magisk-forward-core") {
+    apply(plugin = "magisk.maven.publish")
 }

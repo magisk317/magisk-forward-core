@@ -211,7 +211,8 @@ internal object SenderSettingRepair {
             "level" -> normalized(value) in setOf("active", "time-sensitive", "timesensitive", "passive", "critical")
             "uriType" -> normalized(value) in setOf("tcp", "ssl", "ws", "wss")
             "priority" -> SenderSettingFieldRules.safeString(value).trim().toIntOrNull() in 1..5
-            "server", "webServer", "webhook", "webHook", "customizeAPI", "apiBase", "callbackUrl", "url", "homeserver" -> SenderSettingFieldRules.isUrlLike(value)
+            "server", "webServer", "webhook", "webHook", "customizeAPI", "apiBase", "callbackUrl", "url", "homeserver" ->
+                    SenderSettingFieldRules.isUrlLike(value)
             "website" -> SenderSettingFieldRules.isUrlLike(value) || SenderSettingFieldRules.isHostLike(value)
             "authEmail", "fromEmail", "toEmail" -> SenderSettingFieldRules.isEmailLike(value)
             "host" -> SenderSettingFieldRules.isHostLike(value)

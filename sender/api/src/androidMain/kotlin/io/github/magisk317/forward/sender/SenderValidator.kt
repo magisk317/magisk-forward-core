@@ -38,6 +38,11 @@ object SenderValidator {
     private const val DEFAULT_WECHAT_API_BASE_URL = "https://ilinkai.weixin.qq.com"
     private const val DEFAULT_HTTPS_PORT = 443
 
+    // A deliberate decision table: one branch per sender type x required field,
+    // which is what a complexity-101 CyclomaticComplexMethod reading reports.
+    // Surfaced when Wave 3 gave the kit its own detekt gate (no host ever
+    // analysed these sources); kept as-is rather than refactored mid-wave.
+    @Suppress("CyclomaticComplexMethod")
     fun validateForEnable(
         sender: Sender,
         allowHttpWebhook: Boolean = true,

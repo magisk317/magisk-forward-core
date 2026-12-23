@@ -157,7 +157,13 @@ class SenderSettingSchemasTest {
 
     @Test
     fun sharedSenderSchemaContract_matchesKotlinSchema() {
-        val contractFile = findWorkspaceFile("frontend/shared/contracts/senderSchemas.json")
+        // Host workspace first (the frontend regenerates that copy), the
+        // kit-vendored contracts/ copy for the standalone build; both are
+        // byte-identical snapshots of the same schema contract.
+        val contractFile = findWorkspaceFile(
+            "frontend/shared/contracts/senderSchemas.json",
+            "contracts/senderSchemas.json",
+        )
         val sharedSchemas = RelayJson.decode(
             ListSerializer(SenderSettingSchema.serializer()),
             contractFile.readText(),
@@ -205,13 +211,15 @@ class SenderSettingSchemasTest {
         assertEquals(values.toList(), field?.options?.map { it.value }, "Unexpected options for $type.$name")
     }
 
-    private fun findWorkspaceFile(relativePath: String): File {
+    private fun findWorkspaceFile(vararg relativePaths: String): File {
         var dir = File("").absoluteFile
-        while (true) {
-            val candidate = File(dir, relativePath)
-            if (candidate.isFile) return candidate
-            dir = dir.parentFile ?: break
+        outer@ while (true) {
+            for (relativePath in relativePaths) {
+                val candidate = File(dir, relativePath)
+                if (candidate.isFile) return candidate
+            }
+            dir = dir.parentFile ?: break@outer
         }
-        error("$relativePath not found from ${File("").absolutePath}")
+        error("${relativePaths.joinToString(" or ")} not found from ${File("").absolutePath}")
     }
 }

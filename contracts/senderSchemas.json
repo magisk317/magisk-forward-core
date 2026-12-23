@@ -1,0 +1,2011 @@
+[
+  {
+    "senderType": 0,
+    "fields": [
+      {
+        "name": "token",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "secret",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "atAll",
+        "type": "BOOLEAN",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "atMobiles",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "atDingtalkIds",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "msgtype",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "text",
+        "options": [
+          {
+            "value": "text"
+          },
+          {
+            "value": "markdown"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 1,
+    "fields": [
+      {
+        "name": "mailType",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "authEmail",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "fromEmail",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "pwd",
+        "type": "SECRET",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "nickname",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "host",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "port",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "465"
+      },
+      {
+        "name": "ssl",
+        "type": "BOOLEAN",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "true"
+      },
+      {
+        "name": "startTls",
+        "type": "BOOLEAN",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "recipients",
+        "type": "EMAIL_RECIPIENTS",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "toEmail",
+        "type": "TEXT",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "keystore",
+        "type": "TEXT",
+        "aliases": [
+          "A"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "password",
+        "type": "SECRET",
+        "aliases": [
+          "B"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "encryptionProtocol",
+        "type": "TEXT",
+        "aliases": [
+          "C"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "fromEmailAlias",
+        "type": "TEXT",
+        "aliases": [
+          "D"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "authMethod",
+        "type": "TEXT",
+        "aliases": [
+          "E"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "password",
+        "options": [
+          {
+            "value": "password"
+          },
+          {
+            "value": "oauth2"
+          }
+        ]
+      },
+      {
+        "name": "oauth2ClientId",
+        "type": "TEXT",
+        "aliases": [
+          "F"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "oauth2TenantId",
+        "type": "TEXT",
+        "aliases": [
+          "H"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "oauth2CredentialId",
+        "type": "SECRET",
+        "aliases": [
+          "J"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 2,
+    "fields": [
+      {
+        "name": "server",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "group",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "icon",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "sound",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "badge",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "url",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "level",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "transformation",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "none",
+        "options": [
+          {
+            "value": "none"
+          },
+          {
+            "value": "AES/GCM/NoPadding"
+          },
+          {
+            "value": "AES/CBC/PKCS5Padding"
+          }
+        ]
+      },
+      {
+        "name": "key",
+        "type": "SECRET",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "iv",
+        "type": "SECRET",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "call",
+        "type": "TEXT",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "autoCopy",
+        "type": "TEXT",
+        "aliases": [
+          "A"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 3,
+    "fields": [
+      {
+        "name": "method",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "POST",
+        "options": [
+          {
+            "value": "GET"
+          },
+          {
+            "value": "POST"
+          }
+        ]
+      },
+      {
+        "name": "webServer",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "secret",
+        "type": "SECRET",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "response",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "webParams",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "headers",
+        "type": "STRING_MAP",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyType",
+        "type": "PROXY_TYPE",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "DIRECT",
+        "options": [
+          {
+            "value": "DIRECT"
+          },
+          {
+            "value": "HTTP"
+          },
+          {
+            "value": "SOCKS"
+          }
+        ]
+      },
+      {
+        "name": "proxyHost",
+        "type": "TEXT",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPort",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyAuthenticator",
+        "type": "BOOLEAN",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyUsername",
+        "type": "TEXT",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPassword",
+        "type": "SECRET",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "clientCert",
+        "type": "TEXT",
+        "aliases": [],
+        "requiredForEnable": false
+      },
+      {
+        "name": "clientCertPassword",
+        "type": "SECRET",
+        "aliases": [],
+        "requiredForEnable": false
+      },
+      {
+        "name": "caCert",
+        "type": "TEXT",
+        "aliases": [],
+        "requiredForEnable": false
+      },
+      {
+        "name": "channelRegex",
+        "type": "TEXT",
+        "aliases": [],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 4,
+    "fields": [
+      {
+        "name": "webHook",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "msgType",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "text",
+        "options": [
+          {
+            "value": "text"
+          },
+          {
+            "value": "markdown"
+          }
+        ]
+      },
+      {
+        "name": "atAll",
+        "type": "BOOLEAN",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "atUserIds",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "atMobiles",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 5,
+    "fields": [
+      {
+        "name": "corpID",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "agentID",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "secret",
+        "type": "SECRET",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "atAll",
+        "type": "BOOLEAN",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "toUser",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "@all"
+      },
+      {
+        "name": "toParty",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "toTag",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyType",
+        "type": "PROXY_TYPE",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "DIRECT",
+        "options": [
+          {
+            "value": "DIRECT"
+          },
+          {
+            "value": "HTTP"
+          },
+          {
+            "value": "SOCKS"
+          }
+        ]
+      },
+      {
+        "name": "proxyHost",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPort",
+        "type": "TEXT",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyAuthenticator",
+        "type": "BOOLEAN",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyUsername",
+        "type": "TEXT",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPassword",
+        "type": "SECRET",
+        "aliases": [
+          "A"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "customizeAPI",
+        "type": "TEXT",
+        "aliases": [
+          "B"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "https://qyapi.weixin.qq.com"
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "C"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 6,
+    "fields": [
+      {
+        "name": "sendKey",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "channel",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "openid",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 7,
+    "fields": [
+      {
+        "name": "method",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "POST",
+        "options": [
+          {
+            "value": "GET"
+          },
+          {
+            "value": "POST"
+          }
+        ]
+      },
+      {
+        "name": "apiBase",
+        "type": "TEXT",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "https://api.telegram.org"
+      },
+      {
+        "name": "apiToken",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "chatId",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "messageThreadId",
+        "type": "TEXT",
+        "aliases": [
+          "topicId",
+          "topic_id",
+          "message_thread_id",
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyType",
+        "type": "PROXY_TYPE",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "DIRECT",
+        "options": [
+          {
+            "value": "DIRECT"
+          },
+          {
+            "value": "HTTP"
+          },
+          {
+            "value": "SOCKS"
+          }
+        ]
+      },
+      {
+        "name": "proxyHost",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPort",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyAuthenticator",
+        "type": "BOOLEAN",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyUsername",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPassword",
+        "type": "SECRET",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "parseMode",
+        "type": "TEXT",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "HTML",
+        "options": [
+          {
+            "value": "HTML"
+          },
+          {
+            "value": "MarkdownV2"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "title"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 8,
+    "fields": [
+      {
+        "name": "simSlot",
+        "type": "INTEGER",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "0"
+      },
+      {
+        "name": "mobiles",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "onlyNoNetwork",
+        "type": "BOOLEAN",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 9,
+    "fields": [
+      {
+        "name": "webhook",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "secret",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "msgType",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "interactive",
+        "options": [
+          {
+            "value": "interactive"
+          },
+          {
+            "value": "text"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "messageCard",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 10,
+    "fields": [
+      {
+        "name": "website",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "www.pushplus.plus"
+      },
+      {
+        "name": "token",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "topic",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "template",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "html"
+      },
+      {
+        "name": "channel",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "wechat"
+      },
+      {
+        "name": "webhook",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "callbackUrl",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "validTime",
+        "type": "TEXT",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 22,
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "channel",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "wechat"
+      },
+      {
+        "name": "topicCode",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 23,
+    "fields": [
+      {
+        "name": "appToken",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "uids",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "topicIds",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "spt",
+        "type": "SECRET",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "contentType",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "1",
+        "options": [
+          {
+            "value": "1"
+          },
+          {
+            "value": "2"
+          },
+          {
+            "value": "3"
+          }
+        ]
+      },
+      {
+        "name": "summary",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "channelRegex",
+        "type": "TEXT",
+        "aliases": [],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 11,
+    "fields": [
+      {
+        "name": "webServer",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "priority",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "0"
+      }
+    ]
+  },
+  {
+    "senderType": 12,
+    "fields": [
+      {
+        "name": "agentID",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "appKey",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "appSecret",
+        "type": "SECRET",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "userIds",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "msgKey",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "sampleText",
+        "options": [
+          {
+            "value": "sampleText"
+          },
+          {
+            "value": "sampleMarkdown"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyType",
+        "type": "PROXY_TYPE",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "DIRECT",
+        "options": [
+          {
+            "value": "DIRECT"
+          },
+          {
+            "value": "HTTP"
+          },
+          {
+            "value": "SOCKS"
+          }
+        ]
+      },
+      {
+        "name": "proxyHost",
+        "type": "TEXT",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPort",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyAuthenticator",
+        "type": "BOOLEAN",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyUsername",
+        "type": "TEXT",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPassword",
+        "type": "SECRET",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 13,
+    "fields": [
+      {
+        "name": "appId",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "appSecret",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "receiveId",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "msgType",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "interactive",
+        "options": [
+          {
+            "value": "interactive"
+          },
+          {
+            "value": "text"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "receiveIdType",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "user_id",
+        "options": [
+          {
+            "value": "user_id"
+          },
+          {
+            "value": "open_id"
+          },
+          {
+            "value": "union_id"
+          },
+          {
+            "value": "email"
+          },
+          {
+            "value": "chat_id"
+          }
+        ]
+      },
+      {
+        "name": "messageCard",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 14,
+    "fields": [
+      {
+        "name": "urlScheme",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      }
+    ]
+  },
+  {
+    "senderType": 15,
+    "fields": [
+      {
+        "name": "method",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "MQTT",
+        "options": [
+          {
+            "value": "TCP"
+          },
+          {
+            "value": "UDP"
+          },
+          {
+            "value": "MQTT"
+          }
+        ]
+      },
+      {
+        "name": "address",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "port",
+        "type": "INTEGER",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "msgTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "{\"msg\":\"[msg]\"}"
+      },
+      {
+        "name": "secret",
+        "type": "SECRET",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "response",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "username",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "password",
+        "type": "SECRET",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "inCharset",
+        "type": "TEXT",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "outCharset",
+        "type": "TEXT",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "inMessageTopic",
+        "type": "TEXT",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "outMessageTopic",
+        "type": "TEXT",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "relay/default"
+      },
+      {
+        "name": "uriType",
+        "type": "TEXT",
+        "aliases": [
+          "A"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "path",
+        "type": "TEXT",
+        "aliases": [
+          "B"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "clientId",
+        "type": "TEXT",
+        "aliases": [
+          "C"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "qos",
+        "type": "INTEGER",
+        "aliases": [
+          "D"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "retained",
+        "type": "BOOLEAN",
+        "aliases": [
+          "E"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 16,
+    "fields": [
+      {
+        "name": "server",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "topic",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "token",
+        "type": "SECRET",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "priority",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "3"
+      },
+      {
+        "name": "tags",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "clientCert",
+        "type": "TEXT",
+        "aliases": [],
+        "requiredForEnable": false
+      },
+      {
+        "name": "clientCertPassword",
+        "type": "SECRET",
+        "aliases": [],
+        "requiredForEnable": false
+      },
+      {
+        "name": "caCert",
+        "type": "TEXT",
+        "aliases": [],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 18,
+    "fields": [
+      {
+        "name": "server",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "https://api2.pushdeer.com"
+      },
+      {
+        "name": "pushkey",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "type",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "markdown",
+        "options": [
+          {
+            "value": "markdown"
+          },
+          {
+            "value": "text"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 17,
+    "fields": [
+      {
+        "name": "token",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "recvId",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "recvType",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "user",
+        "options": [
+          {
+            "value": "user"
+          },
+          {
+            "value": "group"
+          }
+        ]
+      },
+      {
+        "name": "contentType",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "text",
+        "options": [
+          {
+            "value": "text"
+          },
+          {
+            "value": "markdown"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 19,
+    "fields": [
+      {
+        "name": "homeserver",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true,
+        "defaultValue": "https://matrix.org"
+      },
+      {
+        "name": "username",
+        "type": "TEXT",
+        "aliases": [
+          "z"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "password",
+        "type": "SECRET",
+        "aliases": [
+          "A"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "roomId",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "messageType",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "text",
+        "options": [
+          {
+            "value": "text"
+          },
+          {
+            "value": "markdown"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyType",
+        "type": "PROXY_TYPE",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "DIRECT",
+        "options": [
+          {
+            "value": "DIRECT"
+          },
+          {
+            "value": "HTTP"
+          },
+          {
+            "value": "SOCKS"
+          }
+        ]
+      },
+      {
+        "name": "proxyHost",
+        "type": "TEXT",
+        "aliases": [
+          "u"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPort",
+        "type": "TEXT",
+        "aliases": [
+          "v"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyAuthenticator",
+        "type": "BOOLEAN",
+        "aliases": [
+          "w"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyUsername",
+        "type": "TEXT",
+        "aliases": [
+          "x"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "proxyPassword",
+        "type": "SECRET",
+        "aliases": [
+          "y"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 20,
+    "fields": [
+      {
+        "name": "appId",
+        "type": "TEXT",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "appSecret",
+        "type": "SECRET",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "targetType",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "group",
+        "options": [
+          {
+            "value": "group"
+          },
+          {
+            "value": "user"
+          }
+        ]
+      },
+      {
+        "name": "targetId",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "msgType",
+        "type": "TEXT",
+        "aliases": [
+          "s"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "text",
+        "options": [
+          {
+            "value": "text"
+          },
+          {
+            "value": "markdown"
+          }
+        ]
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "t"
+        ],
+        "requiredForEnable": false
+      }
+    ]
+  },
+  {
+    "senderType": 21,
+    "fields": [
+      {
+        "name": "botToken",
+        "type": "SECRET",
+        "aliases": [
+          "o"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "ilinkUserId",
+        "type": "TEXT",
+        "aliases": [
+          "p"
+        ],
+        "requiredForEnable": true
+      },
+      {
+        "name": "titleTemplate",
+        "type": "TEXT",
+        "aliases": [
+          "q"
+        ],
+        "requiredForEnable": false
+      },
+      {
+        "name": "apiBaseUrl",
+        "type": "TEXT",
+        "aliases": [
+          "r"
+        ],
+        "requiredForEnable": false,
+        "defaultValue": "https://ilinkai.weixin.qq.com"
+      }
+    ]
+  }
+]

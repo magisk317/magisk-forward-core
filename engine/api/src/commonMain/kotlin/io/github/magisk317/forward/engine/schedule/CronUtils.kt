@@ -6,6 +6,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
+private const val MINUTE_MILLIS = 60_000L
+
 data class SimpleWeeklySchedule(
     val weekdays: List<Int>,
     val hour: Int,
@@ -40,7 +42,7 @@ object CronUtils {
             if (expression.matches(ldt)) {
                 return t
             }
-            t += 60_000L
+            t += MINUTE_MILLIS
         }
 
         throw IllegalArgumentException("Unable to resolve next run time for cron expression: $cron")

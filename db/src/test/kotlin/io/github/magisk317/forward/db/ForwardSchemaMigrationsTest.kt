@@ -178,12 +178,18 @@ class ForwardSchemaMigrationsTest {
         }
     }
 
-    /** Walks up from the test working directory, the way the schema contract test does. */
+    /**
+     * Walks up from the test working directory, the way the schema contract test does.
+     * Two shapes: host workspace (the kit sits at forward/core/) and the kit's own
+     * standalone build (schemas right under the repository root).
+     */
     private fun workspaceFile(relativeToForwardCore: String): File {
         var directory: File? = File("").absoluteFile
         while (directory != null) {
-            val candidate = File(directory, "forward/core/$relativeToForwardCore")
-            if (candidate.isFile) return candidate
+            val hostCandidate = File(directory, "forward/core/$relativeToForwardCore")
+            if (hostCandidate.isFile) return hostCandidate
+            val standaloneCandidate = File(directory, relativeToForwardCore)
+            if (standaloneCandidate.isFile) return standaloneCandidate
             directory = directory.parentFile
         }
         error("$relativeToForwardCore not found from ${File("").absolutePath}")

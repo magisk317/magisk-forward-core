@@ -45,3 +45,9 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().con
     // Beta, so the warning is suppressed here instead of being fixed away.
     compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 }
+
+// Standalone publication (see the root build): a host include must not get
+// kit publications injected into its own project graph.
+if (rootProject.name == "magisk-forward-core") {
+    apply(plugin = "magisk.maven.publish")
+}
