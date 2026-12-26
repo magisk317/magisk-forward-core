@@ -131,6 +131,56 @@ class SenderTemplateRendererTest {
         assertEquals("||", rendered)
     }
 
+    @Test
+    fun render_extractsThroughRegexTags() {
+        val rendered = SenderTemplateRenderer.render(
+            "{{SMS###.*?is (\\d+)===$1}}",
+            message(smsCode = "654321"),
+        )
+
+        assertEquals("654321", rendered)
+    }
+
+    @Test
+    fun render_resolvesTwoRegexTagsPerVariableLikeWebhookParameters() {
+        val rendered = SenderTemplateRenderer.render(
+            "bank={{SMS###.*?is (\\d+)===$1}} first={{SMS###(\\w+) .*$===$1}}",
+            message(smsCode = "654321"),
+        )
+
+        assertEquals("bank=654321 first=Your", rendered)
+    }
+
+    @Test
+    fun render_neverReScansSubstitutedValues() {
+        val msgInfo = message(smsCode = "654321")
+            .copy(content = "literal {{SMS}} and {{SMS###a===b}} tokens")
+
+        val rendered = SenderTemplateRenderer.render("{{SMS}}", msgInfo)
+
+        assertEquals("literal {{SMS}} and {{SMS###a===b}} tokens", rendered)
+    }
+
+    @Test
+    fun render_regexTagsCoexistWithLegacyBrackets() {
+        val rendered = SenderTemplateRenderer.render(
+            "{{SMS###.*?is (\\d+)===$1}}|[sms_code]",
+            message(smsCode = "654321"),
+        )
+
+        assertEquals("654321|654321", rendered)
+    }
+
+    @Test
+    fun renderTitle_extractsThroughRegexTags() {
+        val title = SenderTemplateRenderer.renderTitle(
+            "码 {{SMS_CODE###(\\d{3})\\d{3}===$1}}",
+            message(smsCode = "654321"),
+        )
+
+        assertEquals("码 654", title)
+    }
+
     private fun message(
         smsCode: String = "654321",
         type: String = "sms",

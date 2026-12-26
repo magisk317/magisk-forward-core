@@ -81,7 +81,7 @@ class MessageFormatter(
             "APP_ICON" to event.appIcon,
         )
 
-        var rendered = TemplateSyntax.renderBraces(template, variables)
+        var rendered = TemplateSyntax.renderTags(template, variables)
 
         rendered = when (event.messageType) {
             MessageType.APP_NOTIFY -> rendered
