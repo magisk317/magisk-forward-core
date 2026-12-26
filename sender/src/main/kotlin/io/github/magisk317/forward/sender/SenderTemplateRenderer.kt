@@ -24,18 +24,13 @@ object SenderTemplateRenderer {
         receiveTime: String = defaultReceiveTime(msgInfo),
         valueTransform: (String) -> String = { it },
     ): String {
-        var rendered = TemplateSyntax.renderBraces(
+        return TemplateSyntax.renderTags(
             raw = raw,
-            values = braceValues(msgInfo, timestamp, receiveTime),
+            braceValues = braceValues(msgInfo, timestamp, receiveTime),
+            bracketValues = bracketValues(msgInfo, timestamp, receiveTime),
             includeLowercase = true,
             valueTransform = valueTransform,
         )
-        rendered = TemplateSyntax.renderBrackets(
-            raw = rendered,
-            values = bracketValues(msgInfo, timestamp, receiveTime),
-            valueTransform = valueTransform,
-        )
-        return rendered
     }
 
     private fun braceValues(
