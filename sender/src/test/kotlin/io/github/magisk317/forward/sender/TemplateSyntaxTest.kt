@@ -201,4 +201,9 @@ class TemplateSyntaxTest {
     fun applyLineRegexes_supportsGroupReferences() {
         assertEquals("num-42", TemplateSyntax.applyLineRegexes("42", "(\\d+)===num-$1"))
     }
+
+    @Test
+    fun applyLineRegexes_lineWithoutSeparatorDeletesMatchesLikeSmsForwarder() {
+        assertEquals("ac", TemplateSyntax.applyLineRegexes("abc", "b"))
+    }
 }

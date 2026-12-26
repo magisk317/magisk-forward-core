@@ -97,7 +97,9 @@ object TemplateSyntax {
     /**
      * Applies rule-style `pattern===replacement` post-processing lines to fully
      * rendered text, top to bottom. A line whose pattern fails to compile is
-     * skipped while the remaining lines still apply.
+     * skipped while the remaining lines still apply. A line without the `===`
+     * separator acts as a delete: the whole line is the pattern and the
+     * replacement is empty, mirroring SmsForwarder's line semantics.
      */
     fun applyLineRegexes(text: String, spec: String): String {
         if (spec.isBlank()) {
