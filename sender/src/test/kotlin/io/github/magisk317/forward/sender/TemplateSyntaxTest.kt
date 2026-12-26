@@ -206,4 +206,14 @@ class TemplateSyntaxTest {
     fun applyLineRegexes_lineWithoutSeparatorDeletesMatchesLikeSmsForwarder() {
         assertEquals("ac", TemplateSyntax.applyLineRegexes("abc", "b"))
     }
+
+    @Test
+    fun renderTags_treatsNonAsciiDigitAfterDollarAsLiteral() {
+        // JVM Char.isDigit accepts non-ASCII decimal digits while String.toInt does not;
+        // the scan must stay ASCII-only so every KMP target degrades identically.
+        assertEquals(
+            "\$١",
+            TemplateSyntax.renderTags("{{SMS###(a)===\$١}}", mapOf("SMS" to "a")),
+        )
+    }
 }

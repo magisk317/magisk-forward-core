@@ -196,7 +196,7 @@ object TemplateSyntax {
         var digits = 0
         while (digits < MAX_GROUP_DIGITS &&
             i + 1 + digits < replacement.length &&
-            replacement[i + 1 + digits].isDigit()
+            replacement[i + 1 + digits] in '0'..'9'
         ) {
             digits++
         }
